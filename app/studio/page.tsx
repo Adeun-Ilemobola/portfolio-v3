@@ -1,5 +1,4 @@
 "use client";
-import { useParams } from 'next/navigation'
 import useAuthGuard from "@/hooks/useAuthGuard";
 import React, { useState , useEffect } from "react";
 import { Dialog, DialogContent, DialogOverlay } from "@/components/ui/dialog";
@@ -42,7 +41,7 @@ export default function Page() {
             return
           }
   
-          setProjects(data.response.map((project: any) => ({
+          setProjects(data.response.map((project: { id: string; title: string }) => ({
             title: project.title,
             projectUrl: `/project/${project.id}`,
             id: project.id,

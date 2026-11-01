@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { api } from "@/lib/eden";
 import { isAfter, parseISO, subMinutes } from "date-fns";
-import { t } from "elysia";
 
 type MessageType = "error" | "success" | null;
 type LocalStorageData = {
@@ -101,9 +100,6 @@ export const useAuthUiStore = create<AuthUiState>((set, get) => ({
       }
       const expireAt = parseISO(expire.toString());
 
-
-      const now = Date.now();
-
       // already expired
       if (isAfter(new Date(), expireAt)) {
         clearSession();
@@ -121,7 +117,7 @@ export const useAuthUiStore = create<AuthUiState>((set, get) => ({
             return false;
           }
 
-          setSession(data.response.token, data.response.expire);
+          setSession(data.response.token, new Date(data.response.expire));
           console.log("Session refreshed successfully:", { token: data.response.token, expire: data.response.expire });
           return true;
         } catch (error) {

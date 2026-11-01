@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 type Star = {
     id: number;
@@ -35,16 +35,18 @@ function random(min: number, max: number) {
     return Math.random() * (max - min) + min;
 }
 
+const emptySubscribe = () => () => {};
+
 export default function StarfieldBackground({
     starCount = 250,
     shootingStarCount = 10,
     className = "",
 }: StarfieldProps) {
-    const [mounted, setMounted] = useState(false);
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
+    const mounted = useSyncExternalStore(
+        emptySubscribe,
+        () => true,
+        () => false
+    );
 
     const stars = useMemo<Star[]>(() => {
         return Array.from({ length: starCount }, (_, i) => ({

@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState } from "react";
 import { Card } from "./ui/card";
 import Image from "next/image";
 import { Button } from "./ui/button";
@@ -12,7 +12,6 @@ import {
   UploadStatus,
 } from "@/lib/Zod/file";
 import { deleteSingleFile, uploadSingleFile } from "@/lib/r2-helpers";
-import { api } from "@/lib/eden";
 
 type Props = {
   onDelete: (id: string) => void;
@@ -110,7 +109,7 @@ export default function ImageForm({
   }
 
   try {
-    if (!img.id.startsWith("local-")) {
+    if (img.cloudKey) {
       const { success } = await deleteSingleFile(img.cloudKey, id);
 
       if (!success) {

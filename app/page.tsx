@@ -89,11 +89,10 @@ export default function Page() {
           return
         }
 
-        setProjects(data.response.map((project: any) => ({
+        setProjects(data.response.map((project: { id: string; title: string }) => ({
           title: project.title,
           projectUrl: `/project/${project.id}`,
           id: project.id,
-
         })))
       } catch (error) {
         console.error("Failed to fetch projects:", error)

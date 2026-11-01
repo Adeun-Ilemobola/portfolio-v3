@@ -16,7 +16,6 @@ import {
   FieldLabel,
   FieldContent
 } from "@/components/ui/field"
-import { set } from 'date-fns'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import Tagform from './Tagform'
@@ -43,7 +42,7 @@ export default function ProjectForm({ id, onfinish }: ProjectFormProps) {
     videos: [],
   })
   const [error, setError] = useState<Partial<Record<keyof ProjectStored, string>>>({})
-  const [mode, setMode] = useState<'create' | 'edit'>(id ? 'edit' : 'create')
+  const [mode] = useState<'create' | 'edit'>(id ? 'edit' : 'create')
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
@@ -93,8 +92,8 @@ export default function ProjectForm({ id, onfinish }: ProjectFormProps) {
           description: data.response.description,
           tags: data.response.tags,
           files: data.response.files,
-          url: data.response.url,
-          githubUrl: data.response.githubUrl,
+          url: data.response.url ?? '',
+          githubUrl: data.response.githubUrl ?? '',
           createdAt: new Date(data.response.createdAt),
           updatedAt: new Date(data.response.updatedAt),
           videos: data.response.videos,
@@ -131,7 +130,7 @@ export default function ProjectForm({ id, onfinish }: ProjectFormProps) {
     try {
       if (mode === 'create') {
         console.log("Creating project with payload:", payload)
-        const { data, error, } = await api.project.create.post(payload)
+        const { error } = await api.project.create.post(payload)
         if (error) {
           if (error.status === 422) {
             toast.error("Validation error: " + error.value.message, { id: "project-form" })
@@ -152,7 +151,7 @@ export default function ProjectForm({ id, onfinish }: ProjectFormProps) {
           return
         }
         console.log("Updating project with ID:", id, "and payload:", payload)
-        const { data, error } = await api.project.update({ id }).post(payload)
+        const { error } = await api.project.update({ id }).post(payload)
         if (error) {
           if (error.status === 422) {
             toast.error("Validation error: " + error.value.message, { id: "project-form" })
@@ -224,7 +223,7 @@ export default function ProjectForm({ id, onfinish }: ProjectFormProps) {
             <InputGroup>
               <Input
                 type="text"
-                value={formData.url}
+                value={formData.url ?? ""}
                 onChange={(e) => setFormData({ ...formData, url: e.target.value })}
                 disabled={loading}
               />
@@ -243,7 +242,7 @@ export default function ProjectForm({ id, onfinish }: ProjectFormProps) {
             <InputGroup>
               <Input
                 type="text"
-                value={formData.githubUrl}
+                value={formData.githubUrl ?? ""}
                 onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
                 disabled={loading}
               />

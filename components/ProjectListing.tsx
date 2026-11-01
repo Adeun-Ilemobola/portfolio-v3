@@ -1,4 +1,4 @@
-import { ChevronDown, FolderOpen, FileCode2, Eye, Pencil } from "lucide-react";
+import { ChevronDown, FolderOpen, FileCode2, Eye, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "./ui/button";
 
@@ -45,8 +45,8 @@ export default function ProjectListing({ listing, edit = false, isLoading = fals
           <div className="absolute left-3 top-0 h-full w-px bg-gradient-to-b from-primary/30 via-border/50 to-transparent" />
 
           <div className="flex max-h-[32rem] flex-col gap-2 overflow-y-auto pr-1 custom-scrollbar">
-            {!isLoading && listing.map((project, index) => (
-              <LinkMode key={index} url={project.projectUrl} isLink={edit}>
+            {!isLoading && listing.map((project) => (
+              <LinkMode key={project.id} url={project.projectUrl} isLink={edit}>
                 {edit && (<div
                   className="
                     absolute right-2 top-2
@@ -63,7 +63,7 @@ export default function ProjectListing({ listing, edit = false, isLoading = fals
                     className="h-8 w-8 rounded-md"
                     onClick={(e) => {
                       e.preventDefault();
-                      onView && onView(project.projectUrl);
+                      if (onView) onView(project.projectUrl);
                     }}
                   >
                     <Eye className="h-3 w-3" />
@@ -75,7 +75,7 @@ export default function ProjectListing({ listing, edit = false, isLoading = fals
                     className="h-8 w-8 rounded-md"
                     onClick={(e) => {
                       e.preventDefault();
-                      onEdit && onEdit(project.id);
+                      if (onEdit) onEdit(project.id);
                     }}
                   >
                     <Pencil className="h-3 w-3" />
@@ -87,10 +87,10 @@ export default function ProjectListing({ listing, edit = false, isLoading = fals
                     className="h-8 w-8 rounded-md"
                     onClick={(e) => {
                       e.preventDefault();
-                      onDelete && onDelete(project.id);
+                      if (onDelete) onDelete(project.id);
                     }}
                   >
-                    <FileCode2 className="h-3 w-3" />
+                    <Trash2 className="h-3 w-3" />
                   </Button>
                 </div>)}
 

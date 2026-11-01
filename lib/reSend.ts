@@ -2,7 +2,6 @@ import { Resend } from 'resend';
 
 const resend = new Resend(process.env.ReSEND_API_KEY);
 
-resend.apiKeys.create({ name: 'Production' });
 type NewContact = {
   email: string;
   name: string;

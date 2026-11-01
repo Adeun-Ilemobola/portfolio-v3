@@ -1,13 +1,14 @@
 {
   "name": "portfolio-v3",
-  "version": "0.0.1",
+  "version": "0.1.0-rc.1",
   "type": "module",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "bunx prisma generate && next build",
+    "build": "bunx prisma generate && next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "test": "bun test test/",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate"

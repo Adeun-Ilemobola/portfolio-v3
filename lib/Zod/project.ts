@@ -14,14 +14,14 @@ export const VideoLinkSchema = z.object({
 export type VideoLink = z.infer<typeof VideoLinkSchema>;
 
 export const ProjectStoredSchema = z.object({
-    id: z.string(),
-    title: z.string().min(1),
-    description: z.string().min(1),
-    tags: z.array(z.string()),
-    files: z.array(PersistedFileSchema).min(1).max(18),
-    videos: z.array(VideoLinkSchema).min(0),
-    url: z.string().url().optional(),
-    githubUrl: z.string().url().optional(),
+    id: z.string().default(() => crypto.randomUUID()),
+    title: z.string().min(1, "Title is required"),
+    description: z.string().min(1, "Description is required"),
+    tags: z.array(z.string()).default([]),
+    files: z.array(PersistedFileSchema).min(0).max(18).default([]),
+    videos: z.array(VideoLinkSchema).min(0).default([]),
+    url: z.union([z.string().url(), z.literal(""), z.null()]).optional(),
+    githubUrl: z.union([z.string().url(), z.literal(""), z.null()]).optional(),
 
     createdAt: z.coerce.date().default(() => new Date()),
     updatedAt: z.coerce.date().default(() => new Date()),

@@ -8,15 +8,15 @@ export function getR2Client() {
 
 
     if (!accountId) {
-        throw new Error("Missing R2_ACCOUNT_ID = " + accountId);
+        throw new Error("Missing required environment variable: R2_ACCOUNT_ID");
     }
 
     if (!accessKeyId) {
-        throw new Error("Missing R2_ACCESS_KEY_ID = " + accessKeyId);
+        throw new Error("Missing required environment variable: R2_ACCESS_KEY_ID");
     }
 
     if (!secretAccessKey) {
-        throw new Error("Missing R2_SECRET_ACCESS_KEY = " + secretAccessKey);
+        throw new Error("Missing required environment variable: R2_SECRET_ACCESS_KEY");
     }
 
 

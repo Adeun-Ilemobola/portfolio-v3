@@ -54,7 +54,7 @@ export default function SkillsPanel({ groups }: Props) {
                 <div className="flex flex-wrap items-start gap-2">
                   {/* Theme-aware key coloring */}
                   <span className="break-words text-secondary-foreground dark:text-sky-300">
-                    "{group.label}"
+                    &quot;{group.label}&quot;
                   </span>
                   <span className="text-muted-foreground/60">:</span>
                   <span className="text-muted-foreground/60">[</span>
@@ -75,7 +75,7 @@ export default function SkillsPanel({ groups }: Props) {
                         sm:px-3 sm:text-xs
                       "
                     >
-                      "{item}"
+                      &quot;{item}&quot;
                     </span>
                   ))}
                 </div>
