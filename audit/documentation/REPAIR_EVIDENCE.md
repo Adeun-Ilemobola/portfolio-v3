@@ -24,6 +24,32 @@ This document provides end-to-end traceability for every issue repair:
 | **ISS-0013** | Medium | architecture | Phase 1B | **Resolved** | `lib/eden.ts` | Dynamic origin detection and NEXT_PUBLIC_SITE_URL support | 0.1.0-rc.1 |
 | **ISS-0014** | Medium | correctness | Phase 1A | **Resolved** | `lib/Zod/auth.ts` | `bun test test/phase1a-auth.test.ts` (schema validation test passed) | 0.1.0-rc.1 |
 | **ISS-0015** | Low | maintainability | Phase 1C | **Resolved** | `components/ProjectListing.tsx`, `app/layout.tsx` | `Trash2` icon, stable keys, and clean conditionals verified | 0.1.0-rc.1 |
+| **ISS-0016** | High | security | Phase 3A | **Resolved** | `lib/server/rateLimit.ts`, `app/api/[[...slugs]]/app.ts` | `test/phase3a-backend-hardening.test.ts` (6/6 passed; live OTP in 3C) | 0.2.0-rc.1 |
+| **ISS-0017** | High | correctness | Phase 3B | **Resolved** | `lib/Zustand/auth.ts`, `hooks/useAuthGuard.ts` | `test/phase3b-client-fixes.test.ts` (3/3 passed; live reload in 3C) | 0.2.0-rc.1 |
+| **ISS-0018** | High | correctness | Phase 3B | **Resolved** | `components/ProjectForm.tsx`, `app/studio/page.tsx` | `test/phase3b-client-fixes.test.ts` (passed; live CRUD in 3C) | 0.2.0-rc.1 |
+| **ISS-0019** | High | correctness | Phase 3B | **Verified** | `components/ProjectShowcase.tsx` | `test/phase3b-client-fixes.test.ts` (`getSafeExternalUrl` + `<a>` links) | 0.2.0-rc.1 |
+| **ISS-0020** | High | reliability | Phase 3A | **Resolved** | `lib/reSend.ts`, `lib/Zod/Contact.ts`, `app/api/[[...slugs]]/app.ts` | `test/phase3a-backend-hardening.test.ts` (4/4 passed; live email in 3C) | 0.2.0-rc.1 |
+| **ISS-0021** | Medium | correctness | Phase 3B | **Verified** | `components/videoLink.tsx` | `test/phase3b-client-fixes.test.ts` (unique non-empty video IDs) | 0.2.0-rc.1 |
+| **ISS-0022** | Medium | correctness | Phase 3B | **Resolved** | `components/ImageForm.tsx` | `test/phase3b-client-fixes.test.ts` (ordering, badge fix, blob revoke; live R2 in 3C) | 0.2.0-rc.1 |
+| **ISS-0023** | Medium | build | Phase 3A | **Verified** | `package.json`, `bun.lock` | `test/phase3a-backend-hardening.test.ts`, `typecheck`, `lint`, `build` (all exit 0) | 0.2.0-rc.1 |
+| **ISS-0024** | Medium | security | Phase 3A | **Resolved** | `lib/r2-helpers.ts`, `app/api/[[...slugs]]/app.ts` | `test/phase3a-backend-hardening.test.ts` (2/2 passed; live DB/R2 in 3C) | 0.2.0-rc.1 |
+| **ISS-0025** | Medium | usability | Phase 3B | **Resolved** | `app/studio/page.tsx`, `components/ProjectForm.tsx`, `components/Tagform.tsx` | `test/phase3b-client-fixes.test.ts` (delete confirm, dead tab removed, tag dedup; live UI in 3C) | 0.2.0-rc.1 |
+| **ISS-0026** | Low | maintainability | Phase 3B | **Verified** | `app/api/[[...slugs]]/app.ts`, `app/page.tsx` | `test/phase3b-client-fixes.test.ts` (single Raspberry Pi, clipboard copy) | 0.2.0-rc.1 |
+
+## Feature & Requirement Traceability (`REQ-0008`–`REQ-0015`)
+
+| Req ID | Source | Target Phase | Status | Implementation / Evidence | Release Target |
+|---|---|---|---|---|---|
+| **REQ-0008** | Chat (Studio features) | Phase 4 | **Verified** | `app/studio/page.tsx`, `lib/studio-helpers.ts`, `app/api/[[...slugs]]/app.ts` (`test/phase4-5-studio-upgrades.test.ts`, live E2E) | 0.2.0-rc.1 |
+| **REQ-0009** | Chat (Studio + media workflow) | Phase 4 | **Verified** | Prisma migration `20261208122500_studio_workflow_and_ordering`, Draft/Published/Featured/Duplicate (`test/phase4-5-studio-upgrades.test.ts`, live E2E) | 0.2.0-rc.1 |
+| **REQ-0010** | Chat (Studio features) | Phase 5 | **Verified** | `components/ProjectForm.tsx` (Write/Split/Preview, toolbar, stats, unsaved guard + draft recovery) | 0.2.0-rc.1 |
+| **REQ-0011** | Chat (Studio features) | Phase 5 | **Verified** | `components/ImageForm.tsx` (reordering, Cover, alt/caption editor, Copy Markdown; `test/phase4-5-studio-upgrades.test.ts`) | 0.2.0-rc.1 |
+| **REQ-0012** | Chat (Video + Studio) | Phase 5 | **Verified** | `components/videoLink.tsx` (inline edit, reorder, provider badges; `test/phase4-5-studio-upgrades.test.ts`) | 0.2.0-rc.1 |
+| **REQ-0013** | Chat (Live OTP verification) | Phase 3C | **Verified** | Live 16/16 E2E suite passed with user OTP `206693` (`test/logs/phase3c-live-e2e.log`) | 0.2.0-rc.1 |
+| **REQ-0014** | Chat (Quick-view video) | Unscheduled | Deferred | Explicitly deferred per user decision (`DEC-0008`) | Future |
+| **REQ-0015** | Chat (Outdated content) | N/A | Accepted Boundary | Non-defect acknowledged (`DEC-0008`) | N/A |
+| **REQ-0016** | Chat (GitHub README workflow) | Phase 5 | **Verified** | `lib/server/githubImport.ts`, `POST /api/github/import`, `ProjectForm.tsx` (live import of `pinora_studio` 6,269 chars verified) | 0.2.0-rc.1 |
+| **REQ-0017** | Chat (5 uploaded GitHub repos) | On Demand | Ready | 1-click GitHub importer live & ready for `Hex-management`, `pinora_studio`, `pinora_cli`, `Pinora_Templat`, `pi5-project-template` | Content Pass |
 
 ---
 
@@ -76,3 +102,42 @@ Assessment complete. No product code changes made. Traceability established.
   - `bun run lint` passed (0 errors).
   - `bun run test` passed (17/17 tests across 3 files).
   - `bun run build` completed production build with exit code 0.
+
+### Phase 0 Delta Re-Audit & Studio Upgrade Sync (2026-12-08)
+- No product code modified (Phase 0 investigative & planning pass).
+- Reconciled `ISS-0001`–`ISS-0015` (all code fixes remain intact in `21d3340`; fresh test re-run pending `bun install` in Phase 3A / Phase 3C).
+- Logged 11 new confirmed defects (`ISS-0016`–`ISS-0026`) and 8 requirements (`REQ-0008`–`REQ-0015`) into living docs and dated snapshot `audit/history/2026-12-08-reaudit-studio-upgrade/`.
+
+### Phase 3A (2026-12-08) — Authorized by User
+- **Changed files:**
+  - `package.json`, `bun.lock`: Added explicit `zod` (`^3.25.76`) and `dotenv` (`^17.4.2`), removed 6 verified unused packages, updated Prisma 7.x (`7.7.0` → `7.10.1`), and completed clean `bun install` (`ISS-0023`).
+  - `lib/server/rateLimit.ts`: Added sliding-window rate limiters + `getClientIp` helper (`ISS-0016`, `ISS-0020`).
+  - `lib/reSend.ts`: Fixed Resend SDK v6 `{ data, error }` delivery checking and env var validation (`ISS-0020`).
+  - `lib/Zod/Contact.ts`: Added max length bounds and optional `website` honeypot field (`ISS-0020`).
+  - `lib/r2-helpers.ts`: Added `sanitizeObjectId()` and MIME-derived extension allowlist in `buildObjectKey()` (`ISS-0024`).
+  - `app/api/[[...slugs]]/app.ts`: Hardened OTP generation (`crypto.randomInt`), 15m OTP TTL, prior-code invalidation, rate limiting, `isCodeUsed === true` guard, `401` on expired OTP, `POST /api/auth/session/logout`, `prisma.$transaction(...)` on project create/update/remove, `file.alt`/`caption` persistence, and contact rate-limiting/honeypot (`ISS-0016`, `ISS-0020`, `ISS-0024`).
+  - `test/phase3a-backend-hardening.test.ts`: Added 13 automated tests.
+- **Validation:** `bun run typecheck` (exit 0), `bun run lint` (exit 0, 0 errors, 4 warnings), `bun run test` (30/30 passed, 171 assertions), `bun run build` (exit 0). Log: `test/logs/phase3a-backend-hardening.log`.
+
+### Phase 3B (2026-12-08) — Authorized by User
+- **Changed files:**
+  - `lib/Zustand/auth.ts`, `hooks/useAuthGuard.ts`: Fixed `parseSessionExpiry`, verified hydrated `localStorage` tokens via server, added `logout()`, removed raw token console logs, eliminated `exhaustive-deps` lint warning (`ISS-0017`).
+  - `components/ProjectForm.tsx`: Removed accidental `z` mock-data overwrite hotkey, fixed error handling & `ClearForm()` on failed create, rendered `error.description`, relabeled `Description.js` → `README.md` with guarded reset (`ISS-0018`, `ISS-0025`).
+  - `app/studio/page.tsx`: Numeric `refreshKey` on create/update/delete, cleared `projectId` on Back/Create, added `DeleteConfirmDialog`, removed dead `"Password"` tab, added Studio header + Sign Out, fixed `AuthPopup` dead-ends (`ISS-0018`, `ISS-0025`).
+  - `components/videoLink.tsx`: Generated unique `local-` UUIDs per added video (`ISS-0021`).
+  - `components/Tagform.tsx`: Case-insensitive tag deduplication (`ISS-0025`).
+  - `components/ImageForm.tsx`: Fixed upload status order, error toast & pending-card removal, badge position `bottom-8`, and `URL.revokeObjectURL` cleanup (`ISS-0022`).
+  - `components/ProjectShowcase.tsx`: Wired "Live Deploy" and "Source Code" external links with safe URL scheme validation (`ISS-0019`).
+  - `app/page.tsx`: Removed duplicate `"Raspberry Pi"` skill and wired Contact copy button (`ISS-0026`).
+  - `test/phase3b-client-fixes.test.ts`: Added 10 automated regression tests.
+- **Validation:** `bun run typecheck` (exit 0), `bun run lint` (exit 0, 0 errors, 3 warnings), `bun run test` (40/40 passed, 212 assertions), `bun run build` (exit 0). Log: `test/logs/phase3b-client-fixes.log`.
+
+### Phases 3C, 4, 5 & 6 (2026-12-08) — Authorized by User
+- **Changed files:**
+  - `prisma/schema.prisma`, `prisma/migrations/20261208122500_studio_workflow_and_ordering/migration.sql`: Additive migration adding `ProjectStatus`, `project.status`/`featured`/`sortOrder`, `file.sortOrder`, `videoLink.sortOrder` (deployed via `prisma migrate deploy`).
+  - `lib/Zod/file.ts`, `lib/Zod/project.ts`, `lib/studio-helpers.ts`, `lib/server/githubImport.ts`: Schemas, Studio filtering/sorting helpers, and SSRF-safe GitHub README/metadata importer.
+  - `app/api/[[...slugs]]/app.ts`: Added `GET /api/project/studio`, `PATCH /api/project/meta/:id`, `POST /api/project/duplicate/:id`, `POST /api/github/import`, draft isolation on public routes, and persistent `sortOrder`.
+  - `app/studio/page.tsx`, `components/ProjectForm.tsx`, `components/ImageForm.tsx`, `components/videoLink.tsx`: Complete Studio Workspace Shell, Draft/Published/Featured/Duplicate workflow, live Markdown split preview + toolbar + draft recovery, Media Manager (ordering/Cover/alt+caption/Copy Markdown), Video Editor (inline edit/reorder/provider badges), and 1-click GitHub README import.
+  - `test/phase4-5-studio-upgrades.test.ts`: Added 8 automated tests (48/48 total).
+  - `package.json` (`0.2.0-rc.1`) & `release/0.2.0-rc.1/`: Certified RC package with SHA-256 manifest.
+- **Validation:** `bun run typecheck` (0 errors), `bun run lint` (0 errors, 3 warnings), `bun run test` (**48/48 passed**, 240 assertions), `bun run build` (exit 0), **16/16 live E2E checks** with real email OTP (`test/logs/phase3c-live-e2e.log`, `test/logs/phase6-rc-0.2.0-rc.1.log`). All 26 issues (`ISS-0001`–`ISS-0026`) promoted to **Verified**.

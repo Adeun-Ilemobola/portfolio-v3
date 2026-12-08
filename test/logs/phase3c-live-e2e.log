@@ -1,0 +1,24 @@
+Date: 2026-12-08 (Phase 3C Live E2E Verification)
+[PASS] Live OTP validate returned 200 + session token
+[PASS] Reusing consumed OTP rejected with 401
+[PASS] GET /api/auth/session validated live Bearer token (200)
+[PASS] GET /api/project/studio succeeded (200)
+[INFO] Initial project count in DB: 2
+[PASS] Path traversal upload rejected with 400
+[PASS] Live R2 upload succeeded (portfolio/2026/local-e2e-7cde5ca3.png)
+[PASS] Created temporary Draft project (200)
+[PASS] Draft project is hidden from public GET /api/project/ShowCase
+[PASS] Unauthenticated GET /api/project/:id returns 404 for draft
+[PASS] Authenticated GET /api/project/:id retrieves draft (200)
+[PASS] Persisted file received clean DB UUID (no local- prefix)
+[PASS] Persisted file alt & caption round-tripped cleanly
+[PASS] Updated project cleanly without file ID collision (200)
+[PASS] PATCH /api/project/meta/:id succeeded (200)
+[PASS] POST /api/project/duplicate/:id created draft copy (200)
+[PASS] Live GitHub README import succeeded (title="Pinora Studio", readmeChars=6269)
+[PASS] Deleted temporary test project d1c08591-7e20-4ad1-89f9-cdbab4594bce (200)
+[PASS] Deleted temporary test project ee92531c-d890-4cdf-bce3-da65cfef14d0 (200)
+[PASS] DB restored cleanly to 2 projects
+[PASS] POST /api/auth/session/logout succeeded (200)
+[PASS] Revoked session token immediately rejected with 401
+=== ALL LIVE E2E CHECKS PASSED (16/16) ===

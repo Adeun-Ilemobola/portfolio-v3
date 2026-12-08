@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { api } from "@/lib/eden";
 import type { ProjectStored } from "@/lib/Zod/project";
@@ -24,6 +24,19 @@ import { ProjectMarkdownViewer } from "./ProjectMDXViewer";
 type Props = {
   projectId: string;
 };
+
+export function getSafeExternalUrl(rawUrl: string | null | undefined): string | null {
+  if (!rawUrl || !rawUrl.trim()) return null;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export default function ProjectShowcase({ projectId }: Props) {
   const [project, setProject] = useState<ProjectStored | null>(null);
@@ -155,17 +168,27 @@ export default function ProjectShowcase({ projectId }: Props) {
 
           {/* Action Toolbar */}
           <div className="flex shrink-0 items-center gap-2">
-            {project.url && (
-              <Button size="sm" variant="default" >
+            {getSafeExternalUrl(project.url) && (
+              <a
+                href={getSafeExternalUrl(project.url)!}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ size: "sm", variant: "default" })}
+              >
                 <ExternalLink className="h-3.5 w-3.5" />
                 <span>Live Deploy</span>
-              </Button>
+              </a>
             )}
-            {project.githubUrl && (
-              <Button size="sm" variant="outline" >
+            {getSafeExternalUrl(project.githubUrl) && (
+              <a
+                href={getSafeExternalUrl(project.githubUrl)!}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ size: "sm", variant: "outline" })}
+              >
                 <SiGithub className="h-3.5 w-3.5" />
                 <span>Source Code</span>
-              </Button>
+              </a>
             )}
           </div>
         </div>

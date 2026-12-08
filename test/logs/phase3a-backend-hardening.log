@@ -1,0 +1,163 @@
+﻿Date: 2026-12-08 (Phase 3A Verification)
+=== TYPECHECK ===
+bun : $ tsc --noEmit
+At line:1 char:413
++ ... $out += "=== TYPECHECK ==="; $tcOut = (bun run typecheck 2>&1 | Out-S ...
++                                            ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ tsc --noEmit:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+TYPECHECK_EXIT=0
+=== LINT ===
+bun : $ eslint
+At line:1 char:560
++ ... $tcExit"; $out += "=== LINT ==="; $ltOut = (bun run lint 2>&1 | Out-S ...
++                                                 ~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ eslint:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+C:\Dev\Web Dev\portfolio-v3\components\ProjectMDXViewer.tsx
+  149:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+C:\Dev\Web Dev\portfolio-v3\components\ProjectShowcase.tsx
+  188:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  217:29  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+C:\Dev\Web Dev\portfolio-v3\hooks\useAuthGuard.ts
+  22:6  warning  React Hook useEffect has missing dependencies: 'ShowAuthPopup', 'checkSession', and 'isAuthenticated'. Either include them or remove the dependency array. If 'ShowAuthPopup' changes too often, find the parent component that defines it and wrap that definition in useCallback  react-hooks/exhaustive-deps
+
+✖ 4 problems (0 errors, 4 warnings)
+
+
+LINT_EXIT=0
+=== TEST ===
+bun : $ bun test test/
+At line:1 char:697
++ ... $ltExit"; $out += "=== TEST ==="; $tsOut = (bun run test 2>&1 | Out-S ...
++                                                 ~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ bun test test/:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+bun test v1.4.5 (a7733435c)
+
+test\phase1a-auth.test.ts:
+(pass) Phase 1A: Security & Auth Hardening Verification > ISS-0001: Unauthenticated POST /api/project/create is 
+rejected with 401 [7.47ms]
+(pass) Phase 1A: Security & Auth Hardening Verification > ISS-0001: Unauthenticated POST /api/project/update/:id is 
+rejected with 401 [0.46ms]
+(pass) Phase 1A: Security & Auth Hardening Verification > ISS-0001: Unauthenticated DELETE /api/project/remove/:id is 
+rejected with 401 [0.26ms]
+(pass) Phase 1A: Security & Auth Hardening Verification > ISS-0001: Unauthenticated POST /api/file/delete is rejected 
+with 401 [3.23ms]
+(pass) Phase 1A: Security & Auth Hardening Verification > ISS-0002: Unauthenticated GET /api/auth/session is rejected 
+with 401 and does not leak database tokens [0.45ms]
+(pass) Phase 1A: Security & Auth Hardening Verification > ISS-0003: reSend.ts module can be imported without running 
+apiKeys.create side effect [0.09ms]
+(pass) Phase 1A: Security & Auth Hardening Verification > ISS-0014: authSessionSchema correctly validates session 
+models matching Prisma schema [0.14ms]
+
+test\phase1b-data-integrity.test.ts:
+(pass) Phase 1B: Data Integrity, R2 Lifecycle & Form Correctness > ISS-0004: getR2Client error messages are sanitized 
+and do not disclose credentials [0.28ms]
+(pass) Phase 1B: Data Integrity, R2 Lifecycle & Form Correctness > ISS-0008: ProjectStoredSchema allows empty string 
+and null URLs without validation failure [0.47ms]
+(pass) Phase 1B: Data Integrity, R2 Lifecycle & Form Correctness > ISS-0008: ProjectStoredSchema accepts zero-file 
+drafts [0.05ms]
+(pass) Phase 1B: Data Integrity, R2 Lifecycle & Form Correctness > ISS-0008: generateMockProject creates a 
+schema-valid ProjectStored payload [0.26ms]
+(pass) Phase 1B: Data Integrity, R2 Lifecycle & Form Correctness > ISS-0008: ProjectStoredSchema rejects invalid URL 
+formats [0.14ms]
+(pass) Phase 1B: Data Integrity, R2 Lifecycle & Form Correctness > ISS-0006: File ID sanitization ensures clean 
+database UUID generation [0.02ms]
+
+test\phase1c-verification.test.ts:
+(pass) Phase 1C: Build Reliability, Tooling & Polish Verification > ISS-0009: Prisma configuration exports valid 
+schema path and datasource URL [0.04ms]
+(pass) Phase 1C: Build Reliability, Tooling & Polish Verification > ISS-0012: package.json scripts contain formal test 
+runner definition [0.02ms]
+(pass) Phase 1C: Build Reliability, Tooling & Polish Verification > ISS-0011: Root layout exports metadata and avoids 
+external build-time network font blocking [36.22ms]
+(pass) Phase 1C: Build Reliability, Tooling & Polish Verification > ISS-0015: ProjectListing component module imports 
+correctly with Trash2 icon support [46.64ms]
+
+test\phase3a-backend-hardening.test.ts:
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0016: Auth OTP & Session 
+Hardening > generates valid 6-digit numeric login codes [0.16ms]
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0016: Auth OTP & Session 
+Hardening > SlidingWindowRateLimiter enforces cooldowns and sliding window limits [0.15ms]
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0016: Auth OTP & Session 
+Hardening > extracts client IP from proxy headers cleanly [0.04ms]
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0016: Auth OTP & Session 
+Hardening > rejects malformed non-6-digit OTPs with 400 and throttles brute-force attempts with 429 [1.38ms]
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0016: Auth OTP & Session 
+Hardening > throttles OTP code requests when rate limit is exceeded without sending emails [0.33ms]
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0016: Auth OTP & Session 
+Hardening > rejects unauthenticated POST /api/auth/session/logout with 401 [0.17ms]
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0020: Resend Error Detection 
+& Contact Form Protection > isResendDeliverySuccess detects Resend SDK v6 { data, error } failures accurately [0.05ms]
+Error sending email: Missing RE_SEND_FROM_EMAIL recipient
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0020: Resend Error Detection 
+& Contact Form Protection > emailSwitcher returns false safely when Resend env vars are missing [0.35ms]
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0020: Resend Error Detection 
+& Contact Form Protection > ContactSchema enforces field length caps [0.21ms]
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0020: Resend Error Detection 
+& Contact Form Protection > POST /api/contact sinks honeypot bots and enforces rate limiting [0.92ms]
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0023: Manifest Dependency 
+Integrity > declares zod and dotenv explicitly and omits removed unused packages [0.05ms]
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0024: R2 Key Sanitization & 
+Validation > rejects path traversal and invalid characters in object IDs [0.09ms]
+(pass) Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair > ISS-0024: R2 Key Sanitization & 
+Validation > derives safe R2 keys using MIME type and rejects unsafe extensions [4.25ms]
+
+ 30 pass
+ 0 fail
+ 171 expect() calls
+Ran 30 tests across 4 files. [851.00ms]
+
+TEST_EXIT=0
+=== BUILD ===
+bun : $ bunx prisma generate && next build --webpack
+At line:1 char:835
++ ... sExit"; $out += "=== BUILD ==="; $bdOut = (bun run build 2>&1 | Out-S ...
++                                                ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ bunx prisma g...build --webpack:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+
+✔ Generated Prisma Client (7.10.1) to .\generated\prisma in 41ms
+
+✔ Generated prismabox to .\generated\prismabox in 140ms
+
+▲ Next.js 16.1.7 (webpack)
+- Environments: .env
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 7.4s
+  Running TypeScript ...
+  Collecting page data using 27 workers ...
+  Generating static pages using 27 workers (0/5) ...
+  Generating static pages using 27 workers (1/5) 
+  Generating static pages using 27 workers (2/5) 
+  Generating static pages using 27 workers (3/5) 
+✓ Generating static pages using 27 workers (5/5) in 664.4ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/[[...slugs]]
+├ ƒ /project/[id]
+└ ○ /studio
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+BUILD_EXIT=0

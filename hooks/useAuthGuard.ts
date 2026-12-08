@@ -1,25 +1,37 @@
 "use client";
-import { useAuthUiStore } from '@/lib/Zustand/auth';
-import React, { Dispatch, useEffect } from 'react'
+
+import { useAuthUiStore } from "@/lib/Zustand/auth";
+import { Dispatch, SetStateAction, useEffect } from "react";
+
 type Props = {
-  ShowAuthPopup: Dispatch<React.SetStateAction<boolean>>
-}
+  ShowAuthPopup: Dispatch<SetStateAction<boolean>>;
+};
+
 export default function useAuthGuard({ ShowAuthPopup }: Props) {
-  const { isAuthenticated, checkSession , sendAuthRequest , createSession , token } = useAuthUiStore();
+  const isAuthenticated = useAuthUiStore((s) => s.isAuthenticated);
+  const isChecking = useAuthUiStore((s) => s.isChecking);
+  const token = useAuthUiStore((s) => s.token);
+  const checkSession = useAuthUiStore((s) => s.checkSession);
+  const sendAuthRequest = useAuthUiStore((s) => s.sendAuthRequest);
+  const createSession = useAuthUiStore((s) => s.createSession);
+  const logout = useAuthUiStore((s) => s.logout);
+  const msg = useAuthUiStore((s) => s.msg);
 
   useEffect(() => {
-    const  verifyAuthentication = async () => {
-      const authenticated = await checkSession();
-      if (isAuthenticated || authenticated) {
-        ShowAuthPopup(false);
-      }else if (!isAuthenticated && !authenticated) {
-        ShowAuthPopup(true);
-      }
+    let active = true;
 
+    const verifyAuthentication = async () => {
+      const authenticated = await checkSession();
+      if (!active) return;
+      ShowAuthPopup(!authenticated);
     };
 
-    verifyAuthentication();
-  }, [token ]);
+    void verifyAuthentication();
 
-  return { isAuthenticated , sendAuthRequest , createSession };
+    return () => {
+      active = false;
+    };
+  }, [token, checkSession, ShowAuthPopup]);
+
+  return { isAuthenticated, isChecking, sendAuthRequest, createSession, logout, msg };
 }

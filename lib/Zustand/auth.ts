@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { api } from "@/lib/eden";
-import { isAfter, parseISO, subMinutes } from "date-fns";
+import { isAfter, isValid, parseISO, subMinutes } from "date-fns";
 
 type MessageType = "error" | "success" | null;
 type LocalStorageData = {
@@ -8,27 +8,42 @@ type LocalStorageData = {
   expire: string;
 };
 
+export function parseSessionExpiry(value: Date | string | null | undefined): Date | null {
+  if (!value) return null;
+  if (value instanceof Date) {
+    return isValid(value) ? value : null;
+  }
+  const isoParsed = parseISO(value);
+  if (isValid(isoParsed)) {
+    return isoParsed;
+  }
+  const fallback = new Date(value);
+  return isValid(fallback) ? fallback : null;
+}
+
 type AuthUiState = {
   isAuthenticated: boolean;
-  expire: Date | null; // in milliseconds
+  isChecking: boolean;
+  expire: Date | null;
   token: string | null;
-  createdAt: number | null; // timestamp in ms
+  createdAt: number | null;
   msg: {
     type: MessageType;
     content: string | null;
   };
 
-  setSession: (token: string, expire: Date) => void;
+  setSession: (token: string, expire: Date | string) => void;
   setMsg: (type: MessageType, content: string | null) => void;
   clearSession: () => void;
+  logout: () => Promise<void>;
   checkSession: () => Promise<boolean>;
   createSession: (code: string) => Promise<boolean>;
   sendAuthRequest: () => Promise<boolean>;
 };
 
-
 export const useAuthUiStore = create<AuthUiState>((set, get) => ({
   isAuthenticated: false,
+  isChecking: true,
   expire: null,
   token: null,
   createdAt: null,
@@ -47,89 +62,127 @@ export const useAuthUiStore = create<AuthUiState>((set, get) => ({
   },
 
   setSession: (token, expire) => {
+    const parsedExpire = parseSessionExpiry(expire);
+    if (!parsedExpire) {
+      get().clearSession();
+      return;
+    }
+
     set({
       isAuthenticated: true,
+      isChecking: false,
       token,
-      expire,
+      expire: parsedExpire,
       createdAt: Date.now(),
     });
-    const localData: LocalStorageData = {
-      token,
-      expire: expire.toISOString(),
-    };
-    localStorage.setItem("auth", JSON.stringify(localData));
+
+    if (typeof window !== "undefined") {
+      const localData: LocalStorageData = {
+        token,
+        expire: parsedExpire.toISOString(),
+      };
+      localStorage.setItem("auth", JSON.stringify(localData));
+    }
   },
 
   clearSession: () => {
     set({
       isAuthenticated: false,
+      isChecking: false,
       token: null,
       expire: null,
       createdAt: null,
     });
-    localStorage.removeItem("auth");
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("auth");
+    }
+  },
+
+  logout: async () => {
+    try {
+      await api.auth.session.logout.post();
+    } catch {
+      // Clear local credentials even if the server request fails or token already expired
+    } finally {
+      get().clearSession();
+      get().setMsg("success", "Signed out.");
+    }
   },
 
   checkSession: async () => {
+    set({ isChecking: true });
     try {
       const { token, expire, createdAt, clearSession, setSession } = get();
 
-
       if (!token || expire == null || createdAt == null) {
-        // no session data check local storage to preview the data. Then it rejects the local storage info if it's expired.
-        const localToken = localStorage.getItem("auth");
-        if (localToken) {
-          try {
-            const parsed: LocalStorageData = JSON.parse(localToken);
-            const expireAt = parseISO(parsed.expire);
-            if (isAfter(new Date(), expireAt)) {
-              localStorage.removeItem("auth");
-              get().clearSession();
-              return false;
-            }
-            setSession(parsed.token, expireAt);
-          } catch (error) {
-            console.error("Failed to parse local storage auth data:", error);
-            localStorage.removeItem("auth");
-            get().clearSession();
-            return false;
-          }
+        if (typeof window === "undefined") {
+          set({ isChecking: false });
+          return false;
         }
 
-        return false;
-      }
-      const expireAt = parseISO(expire.toString());
+        const localToken = localStorage.getItem("auth");
+        if (!localToken) {
+          set({ isChecking: false });
+          return false;
+        }
 
-      // already expired
-      if (isAfter(new Date(), expireAt)) {
-        clearSession();
-        return false;
-      }
-
-      // close to expiry -> ask server to confirm / refresh
-      if (isAfter(new Date(), subMinutes(expireAt, 45))) {
+        let parsed: LocalStorageData;
         try {
-          const { data } = await api.auth.session.get();
+          parsed = JSON.parse(localToken) as LocalStorageData;
+        } catch {
+          clearSession();
+          return false;
+        }
 
-          if (!data?.response?.token || !data?.response?.expire) {
+        const expireAt = parseSessionExpiry(parsed?.expire);
+        if (!parsed?.token || !expireAt || isAfter(new Date(), expireAt)) {
+          clearSession();
+          return false;
+        }
+
+        // Verify hydrated token against server before granting authenticated state
+        try {
+          const { data, error } = await api.auth.session.get();
+          if (error || !data?.response?.token || !data?.response?.expire) {
             clearSession();
-            console.log("Failed to refresh session");
             return false;
           }
 
-          setSession(data.response.token, new Date(data.response.expire));
-          console.log("Session refreshed successfully:", { token: data.response.token, expire: data.response.expire });
+          setSession(data.response.token, data.response.expire);
           return true;
-        } catch (error) {
-          console.error("Session validation error:", error);
+        } catch {
           clearSession();
           return false;
         }
       }
 
+      const expireAt = parseSessionExpiry(expire);
+      if (!expireAt || isAfter(new Date(), expireAt)) {
+        clearSession();
+        return false;
+      }
+
+      // Close to expiry -> ask server to confirm
+      if (isAfter(new Date(), subMinutes(expireAt, 45))) {
+        try {
+          const { data, error } = await api.auth.session.get();
+
+          if (error || !data?.response?.token || !data?.response?.expire) {
+            clearSession();
+            return false;
+          }
+
+          setSession(data.response.token, data.response.expire);
+          return true;
+        } catch {
+          clearSession();
+          return false;
+        }
+      }
+
+      set({ isChecking: false });
       return true;
-    } catch (error) {
-      console.error("Session check error:", error);
+    } catch {
       get().clearSession();
       return false;
     }
@@ -137,55 +190,47 @@ export const useAuthUiStore = create<AuthUiState>((set, get) => ({
 
   sendAuthRequest: async () => {
     try {
-      const { data , error   } = await api.auth.session.request.post();
+      const { data, error } = await api.auth.session.request.post();
 
       if (data?.response) {
         get().clearSession();
         get().setMsg("success", "Login code sent to your email. Please check your inbox.");
-        console.log("Login code sent successfully");
         return true;
       }
 
-      if (error) {
-        get().clearSession();
-        get().setMsg("error", "Failed to send login code. Please try again.");
-        console.log("Failed login code request attempt:", error);
-        return false;
-      }
-        
-
-      get().setMsg("error", "Failed to send login code. Please try again.");
-      console.log("Failed login code request attempt");
+      const errMsg =
+        (error?.value as { message?: string } | undefined)?.message ??
+        "Failed to send login code. Please try again.";
+      get().clearSession();
+      get().setMsg("error", errMsg);
       return false;
-    } catch (error) {
-      console.error("Auth request error:", error);
+    } catch {
       get().clearSession();
       get().setMsg("error", "Unable to send login code right now. Please try again.");
       return false;
-     
     }
   },
 
   createSession: async (code: string) => {
     try {
-      const { data } = await api.auth.session.validate.post({
-        loginCode: code,
+      const { data, error } = await api.auth.session.validate.post({
+        loginCode: code.trim(),
       });
 
       if (data?.response?.token && data?.response?.expire) {
         const { token, expire } = data.response;
         get().setSession(token, expire);
         get().setMsg("success", "Authentication successful!");
-        console.log("Session created:", { token, expire });
         return true;
       }
 
+      const errMsg =
+        (error?.value as { message?: string } | undefined)?.message ??
+        "Invalid login code. Please try again.";
       get().clearSession();
-      get().setMsg("error", "Invalid login code. Please try again.");
-      console.log("Invalid login code attempt:", { code });
+      get().setMsg("error", errMsg);
       return false;
-    } catch (error) {
-      console.error("Session creation error:", error);
+    } catch {
       get().clearSession();
       get().setMsg("error", "An error occurred during authentication. Please try again.");
       return false;

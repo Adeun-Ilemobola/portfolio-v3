@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from "react";
 import { Card } from "./ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,24 +14,41 @@ type Props = {
   isDisabled?: boolean;
 };
 
-export default function Tagform({ tags, onAddTag, onRemoveTag , isDisabled=false }: Props) {
+export function normalizeUniqueTag(existingTags: string[], rawValue: string): string | null {
+  const trimmed = rawValue.trim();
+  if (!trimmed) return null;
+  const duplicate = existingTags.some(
+    (existing) => existing.toLowerCase() === trimmed.toLowerCase()
+  );
+  return duplicate ? null : trimmed;
+}
+
+export default function Tagform({
+  tags,
+  onAddTag,
+  onRemoveTag,
+  isDisabled = false,
+}: Props) {
   const [inputValue, setInputValue] = useState("");
 
   const submitTag = () => {
-    const value = inputValue.trim();
-    if (!value) return;
-    onAddTag(value);
+    const nextTag = normalizeUniqueTag(tags, inputValue);
+    if (!nextTag) {
+      setInputValue("");
+      return;
+    }
+    onAddTag(nextTag);
     setInputValue("");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
+      e.preventDefault();
       submitTag();
     }
   };
 
   return (
-    // Changed to border-border/30 and bg-muted/10 for theme-aware glass
     <Card className="rounded-2xl border border-border/30 bg-muted/10 p-4 backdrop-blur-xl">
       <div className="flex flex-col gap-4">
         <div>
@@ -43,7 +62,6 @@ export default function Tagform({ tags, onAddTag, onRemoveTag , isDisabled=false
         </div>
 
         <ButtonGroup className="w-full">
-          {/* Stripped custom classes so it inherits your root Input styling perfectly */}
           <Input
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
@@ -55,8 +73,8 @@ export default function Tagform({ tags, onAddTag, onRemoveTag , isDisabled=false
             type="button"
             onClick={submitTag}
             disabled={isDisabled}
-            // Removed hardcoded cyan, using theme primary
             className="border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
+            aria-label="Add tag"
           >
             <Plus className="h-4 w-4" />
           </Button>

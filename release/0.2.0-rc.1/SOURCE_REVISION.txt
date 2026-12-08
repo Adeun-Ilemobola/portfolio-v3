@@ -1,0 +1,5 @@
+base_commit=21d3340
+version=0.2.0-rc.1
+date=2026-12-08
+working_tree=uncommitted_phases_3_through_6_ready_for_operator_commit
+prisma_latest_migration=20261208122500_studio_workflow_and_ordering

@@ -1,26 +1,30 @@
 # System Architecture
 
+- **Last Updated:** 2026-12-08 (`2026-12-08-reaudit-studio-upgrade`)
+
 ## Overview
-`portfolio-v3` is a modern full-stack developer portfolio and project management system. It combines a public-facing showcase with an integrated CMS ("Studio") for authoring projects, managing media assets, and receiving visitor contact inquiries.
+`portfolio-v3` is a full-stack developer portfolio and project CMS built on Next.js 16 (App Router), React 19, Tailwind CSS v4, Elysia (`@elysiajs/eden`), Prisma 7 (PostgreSQL via `@prisma/adapter-pg`), Cloudflare R2 (`@aws-sdk/client-s3`), and Resend.
 
 ```mermaid
 graph TD
     Client["Client Browser (Next.js 16 App Router)"]
     subgraph Frontend["Frontend Layer (React 19 / Tailwind v4)"]
-        Home["/ (Portfolio & About Me)"]
-        Showcase["/project/[id] (Project Showcase)"]
-        Studio["/studio (CMS Management & Auth Dialog)"]
-        EdenClient["Eden Treaty Client (@elysiajs/eden)"]
+        Home["/ (Portfolio, Skills JSON, Contact Modal)"]
+        Showcase["/project/[id] (Project Showcase & README Viewer)"]
+        Studio["/studio (Admin CMS & Email-OTP Auth Dialog)"]
+        AuthStore["Zustand Auth Store (lib/Zustand/auth.ts)"]
+        EdenClient["Eden Treaty Client (lib/eden.ts + Bearer Header)"]
     end
-    
-    subgraph Backend["Backend API (Next.js Route Handler)"]
-        CatchAll["/api/[[...slugs]] (Elysia App)"]
-        AuthRouter["Auth Router (/api/auth)"]
-        ProjectRouter["Project Router (/api/project)"]
-        FileRouter["File Router (/api/file)"]
+
+    subgraph Backend["Backend API (app/api/[[...slugs]]/app.ts)"]
+        CatchAll["Next.js Route Handler (route.ts -> app.handle)"]
+        AuthGuard["requireAuth Middleware (Bearer + Expiry)"]
+        AuthRouter["Auth Router (/api/auth/session/*)"]
+        ProjectRouter["Project Router (/api/project/*)"]
+        FileRouter["File Router (/api/file/*)"]
         ContactRouter["Contact Endpoint (/api/contact)"]
     end
-    
+
     subgraph Storage["Data & Cloud Services"]
         Postgres[("PostgreSQL Database (Prisma 7)")]
         R2[("Cloudflare R2 (S3-Compatible Storage)")]
@@ -30,13 +34,15 @@ graph TD
     Client --> Home
     Client --> Showcase
     Client --> Studio
+    Studio --> AuthStore
     Home --> EdenClient
     Showcase --> EdenClient
     Studio --> EdenClient
     EdenClient --> CatchAll
     CatchAll --> AuthRouter
-    CatchAll --> ProjectRouter
-    CatchAll --> FileRouter
+    CatchAll --> AuthGuard
+    AuthGuard --> ProjectRouter
+    AuthGuard --> FileRouter
     CatchAll --> ContactRouter
     AuthRouter --> Postgres
     AuthRouter --> Resend
@@ -47,46 +53,50 @@ graph TD
     ContactRouter --> Resend
 ```
 
+---
+
 ## Module Responsibilities
 
 ### 1. Presentation Layer (`app/`, `components/`)
-- `app/layout.tsx`: Root HTML layout, font definitions, global theme provider (`next-themes`), toaster (`sonner`), and ambient particle background (`StarfieldBackground`).
-- `app/page.tsx`: Public landing page featuring personal profile, hardware/embedded systems background, `SkillsPanel` (rendered as structured JSON metaphor), and `ProjectListing`.
-- `app/project/[id]/page.tsx` & `components/ProjectShowcase.tsx`: Deep project inspector featuring media viewports, thumbnail docks, runtime telemetry cards, video logs, and a full-canvas Markdown README renderer (`components/ProjectMDXViewer.tsx`).
-- `app/studio/page.tsx`: CMS administration panel protected by `useAuthGuard`. Handles project creation, updates, and deletion.
-- `components/ui/*`: Primitive UI design system elements built on `@base-ui/react`, Tailwind CSS v4, and Lucide/Tabler icons.
+- `app/layout.tsx`: Root HTML layout, offline-safe system font stack, `ThemeProvider` (`d` hotkey), `Toaster` (`sonner`), and `StarfieldBackground`.
+- `app/page.tsx`: Public landing page (embedded/robotics bio, resume/GitHub links, `SkillsPanel`, `ProjectListing`, `ContactPopup`).
+- `app/project/[id]/page.tsx` & `components/ProjectShowcase.tsx`: Project detail showcase with image gallery viewport, telemetry card, external video link list, and `ProjectMarkdownViewer` (`react-markdown` + `remark-gfm`). *(Note: `ISS-0019` tracks currently unwired Live Deploy / Source Code buttons.)*
+- `app/studio/page.tsx`: Authenticated CMS panel (`useAuthGuard`, `AuthPopup`, `ProjectListing` in edit mode, `ProjectForm`).
+- `components/ProjectForm.tsx`, `ImageForm.tsx`, `videoLink.tsx`, `Tagform.tsx`: Authoring sub-forms for metadata, R2 image upload/removal, external video links, and tags.
 
-### 2. Client State & Communication (`lib/`, `hooks/`)
-- `lib/eden.ts`: Instantiates the Eden Treaty client to communicate with the Elysia API.
-- `lib/Zustand/auth.ts`: Zustand store managing auth session tokens, expiration timestamps, local storage caching, and status notifications.
-- `hooks/useAuthGuard.ts`: React hook that verifies active credentials and toggles the `AuthPopup` dialog when unauthenticated.
-- `lib/r2-helpers.ts`: Client/shared utilities for client-side file creation, image validation, key generation, and single file upload/delete triggers.
+### 2. Client State & API Client (`lib/`, `hooks/`)
+- `lib/eden.ts`: Dynamic-origin Eden Treaty client attaching `Authorization: Bearer <token>` from `localStorage("auth")`.
+- `lib/Zustand/auth.ts` & `hooks/useAuthGuard.ts`: Client auth session cache, OTP request/validate actions, and Studio popup guard. *(Note: `ISS-0017` tracks broken `parseISO(Date.toString())` expiry and hydration bug.)*
+- `lib/r2-helpers.ts`: Image MIME/size validation, R2 object key construction, and Eden upload/delete helpers.
+- `lib/Zod/*.ts`: Runtime Zod schemas (`project.ts`, `file.ts`, `auth.ts`, `Contact.ts`).
 
-### 3. Backend & API Services (`app/api/[[...slugs]]/`, `lib/server/`)
-- `app/api/[[...slugs]]/route.ts`: Core Elysia application mounted as Next.js GET, POST, PUT, PATCH, DELETE route handlers.
-  - `/api/auth`: Handles login code generation, email dispatch via Resend, and verification.
-  - `/api/project`: Provides endpoints for project querying (`/:id`, `/ShowCase`), creation (`/create`), editing (`/update/:id`), and removal (`/remove/:id`).
-  - `/api/file`: Direct file upload and deletion endpoints interfacing with Cloudflare R2.
-  - `/api/contact`: Form submission handling with email notifications.
-- `lib/server/prisma.ts`: Prisma Client singleton initialized with `@prisma/adapter-pg` connecting to PostgreSQL via `DATABASE_URL`.
-- `lib/r2.ts`: Factory for `@aws-sdk/client-s3` configured for Cloudflare R2 endpoints.
-- `lib/reSend.ts`: Resend client wrapper and HTML email templates for contact forms and login codes.
+### 3. Backend API & Cloud Clients (`app/api/[[...slugs]]/`, `lib/server/`)
+- `app/api/[[...slugs]]/app.ts` & `route.ts`: Decoupled Elysia app exported to Next.js GET/POST/PUT/PATCH/DELETE handlers.
+  - Public routes: `GET /api/project/ShowCase`, `GET /api/project/:id`, `POST /api/contact`, `POST /api/auth/session/request`, `POST /api/auth/session/validate`.
+  - Authenticated (`requireAuth`) routes: `POST /api/project/create`, `POST /api/project/update/:id`, `DELETE /api/project/remove/:id`, `POST /api/file/upload`, `POST /api/file/delete`, `GET /api/auth/session`.
+- `lib/server/prisma.ts`: Prisma 7 singleton with `@prisma/adapter-pg`.
+- `lib/r2.ts`: Lazy S3Client factory for Cloudflare R2 with sanitized env-var errors.
+- `lib/reSend.ts`: Resend HTML email dispatcher for `contact` and `sendCode`.
 
 ### 4. Data Models (`prisma/schema.prisma`)
-- `project`: Project title, description (Markdown), tags (`String[]`), demo URL, GitHub URL, timestamps.
-- `file`: Media attachment metadata including `name`, `kind` (`image`, `video`, `audio`, `document`, `other`), `mimeType`, `size`, `remoteUrl`, `cloudKey`, `alt`, `caption`, and foreign key `projectId`.
-- `videoLink`: External video demonstration URLs, capture titles, and `projectId`.
-- `authSessionSchema`: UUID `token`, `expire` (`DateTime`), `loginCode` (`String`), `isCodeUsed` (`Boolean`).
-- `skill`: Modular skill records with optional descriptions.
+- `project`: `id`, `title`, `description`, `url?`, `githubUrl?`, `tags[]`, `files[]`, `videos[]`, timestamps. *(Planned Phase 4 additive fields: `status`, `featured`, `sortOrder`.)*
+- `file`: `id`, `name`, `kind`, `mimeType`, `size`, `remoteUrl`, `cloudKey`, `alt?`, `caption?`, `projectId`, timestamps. *(Planned Phase 5 additive field: `sortOrder`.)*
+- `videoLink`: `id`, `url`, `capture`, `projectId`, timestamps. *(Planned Phase 5 additive field: `sortOrder`.)*
+- `authSessionSchema`: `id`, `token` (`@unique`), `expire`, `loginCode`, `isCodeUsed`, `createdAt`.
+- `skill`: Existing unused table (`SkillsPanel` currently reads static `skillGroups` in `app/page.tsx`).
 
-## Trust Boundaries & Security Architecture (Observed vs Target)
+---
 
-### Observed Architecture (Current Phase 0 State)
-- **Vulnerability:** Elysia project mutation routes (`/create`, `/update/:id`, `/remove/:id`, `/file/upload`, `/file/delete`) are unauthenticated.
-- **Vulnerability:** `GET /api/auth/session` returns the newest database session token to any caller without credential verification.
-- **Vulnerability:** Synchronous Resend API key creation occurs at module import time in `lib/reSend.ts`.
+## Trust Boundaries & Current vs. Target Security Posture (2026-12-08)
 
-### Target Architecture (Post-Remediation)
-- **Auth Guard Middleware:** Elysia plugin intercepting all `/api/project/*` (mutations) and `/api/file/*` requests, requiring a valid Bearer token matching an unexpired `authSessionSchema` entry.
-- **Secure Token Verification:** Replace unauthenticated `GET /api/auth/session` with a token-validated session check endpoint.
-- **Transaction Safety:** Wrap multi-entity mutations (project, files, video links) in Prisma interactive transactions with awaited asynchronous R2 deletions.
+### Current Observed Posture (`0.1.0-rc.1`)
+- Mutation endpoints and `GET /api/auth/session` require a valid Bearer token (`ISS-0001`, `ISS-0002` resolved).
+- **Remaining Gaps:**
+  - `ISS-0016`: Unthrottled OTP request/validate, `Math.random()` code generation, 24h OTP TTL, `requireAuth` does not verify `isCodeUsed === true`, no server logout revocation.
+  - `ISS-0020`: Resend SDK v6 `{ data, error }` ignored on send; `/api/contact` unthrottled.
+  - `ISS-0024`: Unsanitized `id`/extension in R2 object key; non-transactional multi-entity DB writes.
+
+### Target Posture (Post Phase 3A–5)
+- CSPRNG 6-digit OTPs with 15-minute TTL, prior-code invalidation, sliding-window rate limits on `/auth/session/*` and `/contact`, verified `isCodeUsed === true` enforcement, and `POST /api/auth/session/logout`.
+- Strict Resend error inspection, sanitized R2 keys, Prisma interactive transactions, and `alt`/`caption`/`sortOrder` persistence.
+- Backward-compatible Studio CMS extensions (`draft`/`published` visibility isolation so drafts never leak on public `GET /api/project/ShowCase`).

@@ -128,3 +128,129 @@ Remediate `ISS-0009`, `ISS-0010`, `ISS-0011`, `ISS-0012`, and `ISS-0015`.
 - `bun run lint`: **0 errors** (9 warnings)
 - `bun run test`: **17 passed, 0 failed** across 3 test suites
 - `bun run build`: **Success (Exit code 0)** — All static and dynamic routes compiled.
+
+
+---
+
+## [2026-12-08] — Phase 0 (v3.0): Delta Re-Audit & Studio Upgrade Planning (`2026-12-08-reaudit-studio-upgrade`)
+
+### Mode & Authorization
+**RE-AUDIT / DELTA-SYNC MODE** + **CHANGE / UPGRADE PLANNING MODE** authorized by user via Framework v3.0 + chat-supplied Studio feature and live verification inputs. Zero product code modified.
+
+### Actions Taken
+1. Loaded prior `2026-11-01` audit records (`audit/README.md`, `HANDOFF.md`, `ISSUE_REGISTER.md`, `REQUIREMENTS.md`, `PHASE_PLAN.md`, `DECISIONS.md`, `AUDIT_REPORT.md`, `ARCHITECTURE.md`, `TEST_REPORT.md`, `VERSION_RELEASE.md`, `CLEANUP_LOG.md`).
+2. Verified Git HEAD remains at `21d3340` (`0.1.0-rc.1`) with zero intervening commits and clean working tree.
+3. Conducted 100% line-by-line review of all backend routes, helpers, schemas, Zustand store, hooks, Studio pages, public showcase, and `package.json`.
+4. Executed safe diagnostic baseline (`bun --version` = `1.4.5`; `typecheck`, `lint`, `test` blocked solely by absent `node_modules/`, saved to `test/logs/2026-12-08-reaudit-baseline.log`).
+5. Logged **11 new confirmed defects** (`ISS-0016`–`ISS-0026`: 0 Critical, 5 High, 5 Medium, 1 Low) and **8 new requirements / chat inputs** (`REQ-0008`–`REQ-0015`).
+6. Created dated audit snapshot `audit/history/2026-12-08-reaudit-studio-upgrade/` (`SNAPSHOT_SUMMARY.md`, `FINDINGS_DELTA.md`).
+7. Updated all living docs, fixed prior `PHASE_PLAN.md` Phase 2 duplication, and proposed Phases 3A, 3B, 3C, 4, 5, and 6 (`0.2.0-rc.1`).
+8. Stopped at Phase 0 gate awaiting explicit user approval for **Phase 3A**.
+
+
+---
+
+## [2026-12-08] — Phase 3A: Backend Security, Auth Hardening, Data Integrity & Manifest Repair
+
+### Authorization
+User granted explicit approval to proceed with Phase 3A ("All right, go ahead and continue.").
+
+### Scope
+Remediate `ISS-0016`, `ISS-0020`, `ISS-0023`, and `ISS-0024`.
+
+### Actions Taken
+1. **Manifest & Clean Dependency Install (`ISS-0023`):**
+   - Added explicit `"zod": "^3.25.76"` and `"dotenv": "^17.4.2"` to `package.json`, removed 6 unused packages (`@aws-sdk/s3-request-presigner`, `@date-fns/tz`, `@icons-pack/react-simple-icons`, `@mdx-js/react`, `next-mdx-remote`, `prisma-adapter-bun-sqlite`), and retained `shadcn` (required by `app/globals.css`).
+   - Updated Prisma 7.x (`7.7.0` → `7.10.1`) and ran a clean `bun install --force` via a disposable cache (`test/build/bun-cache`, deleted immediately afterward) to bypass corrupted Windows Bun global cache entries for `prisma@7.7.0` and `typescript@5.9.3`.
+2. **Resend Error Checking & Contact Protection (`ISS-0020`):**
+   - Refactored `lib/reSend.ts` with lazy `Resend` initialization, env-var presence checks, and `isResendDeliverySuccess()` inspecting Resend SDK v6 `{ data, error }` responses.
+   - Added max length caps and optional `website` honeypot field in `lib/Zod/Contact.ts`, plus per-IP rate limiting (`contactIpLimiter`) and PII log removal in `POST /api/contact`.
+3. **Auth OTP & Session Hardening (`ISS-0016`):**
+   - Added `lib/server/rateLimit.ts` (`SlidingWindowRateLimiter`, `getClientIp`, per-IP + global OTP request/validate limiters, contact limiter).
+   - Hardened `app/api/[[...slugs]]/app.ts`: CSPRNG `crypto.randomInt(100000, 1000000)` codes, 15-minute OTP TTL promoted to 24-hour session on validation, invalidation of prior unused OTPs on new request, strict 6-digit validation (`400`), `401` on invalid/expired OTP, `session.isCodeUsed === true` check in `requireAuth` & `GET /api/auth/session`, and authenticated `POST /api/auth/session/logout`.
+4. **R2 Key Sanitization, Prisma Transactions & File Metadata (`ISS-0024`):**
+   - Added `sanitizeObjectId()` and MIME-derived extension allowlist to `lib/r2-helpers.ts`, wired HTTP `400` validation errors on `POST /api/file/upload`, wrapped DB writes in `prisma.$transaction(...)` across project create/update/remove with post-commit `Promise.allSettled` R2 deletions, and preserved/updated `file.alt` and `file.caption`.
+5. **Verification:**
+   - Authored `test/phase3a-backend-hardening.test.ts` (13 tests).
+   - `bun run typecheck`: Exit 0 (0 errors).
+   - `bun run lint`: Exit 0 (0 errors, 4 warnings).
+   - `bun run test`: Exit 0 (30/30 tests passed, 171 assertions).
+   - `bun run build`: Exit 0 (production build succeeded).
+   - Log archived at `test/logs/phase3a-backend-hardening.log`.
+
+### Status Changes
+- `ISS-0023`: Open → **Verified**
+- `ISS-0016`: Open → **Resolved** (live OTP verification scheduled in Phase 3C)
+- `ISS-0020`: Open → **Resolved** (live Resend verification scheduled in Phase 3C)
+- `ISS-0024`: Open → **Resolved** (live DB/R2 round-trip verification scheduled in Phase 3C)
+
+### Transition
+Phase 3A complete. Stopping to request explicit user approval for **Phase 3B**.
+
+
+---
+
+## [2026-12-08] — Phase 3B: Studio & Public Showcase Bug Remediation
+
+### Authorization
+User granted explicit approval to proceed with Phase 3B ("Okay, you have approval to continue.") and shared screenshots of 5 GitHub repositories (`Hex-management`, `pinora_studio`, `pinora_cli`, `Pinora_Templat`, `pi5-project-template`) to populate later from their READMEs (captured as `REQ-0016` and `REQ-0017`).
+
+### Scope
+Remediate `ISS-0017`, `ISS-0018`, `ISS-0019`, `ISS-0021`, `ISS-0022`, `ISS-0025`, and `ISS-0026`.
+
+### Actions Taken
+1. **Client Auth Store & Guard (`ISS-0017`):**
+   - Refactored `lib/Zustand/auth.ts` with `parseSessionExpiry()`, server-verified `localStorage` hydration returning `true`, `logout()` calling `POST /api/auth/session/logout`, `isChecking` state, and zero raw token console logs.
+   - Updated `hooks/useAuthGuard.ts` to fix `exhaustive-deps` (reducing lint warnings from 4 → 3) and eliminate hydration flicker.
+2. **ProjectForm, VideoLinkForm, Tagform & ImageForm (`ISS-0018`, `ISS-0021`, `ISS-0022`, `ISS-0025`):**
+   - Removed global `z` mock-data overwrite hotkey and failed-submit `ClearForm()` wipe in `components/ProjectForm.tsx`; handled all HTTP error statuses (incl. `401`), rendered `error.description`, relabeled `Description.js` → `README.md`, and guarded description clear.
+   - Fixed `components/videoLink.tsx` to assign unique `local-${crypto.randomUUID()}` IDs on every added video.
+   - Added case-insensitive deduplication in `components/Tagform.tsx`.
+   - Fixed `components/ImageForm.tsx` upload status ordering, upload failure toast + removable `clientFiles`, `bottom-8` badge positioning, and `URL.revokeObjectURL` cleanup.
+3. **Studio Page Lifecycle & Safety (`ISS-0018`, `ISS-0025`):**
+   - Replaced boolean `startRefreshing` with numeric `refreshKey` triggered on create/update/delete; cleared `projectId` on Back and Create; added `DeleteConfirmDialog`; removed dead `"Password"` tab; added Studio header with "View Portfolio" & "Sign Out"; hardened `AuthPopup` (disabled states, Enter submit, Resend code, and closed-state sign-in card).
+4. **Public Showcase & Homepage Hygiene (`ISS-0019`, `ISS-0026`):**
+   - Added `getSafeExternalUrl()` and wired "Live Deploy" & "Source Code" external links in `components/ProjectShowcase.tsx`.
+   - Removed duplicate `"Raspberry Pi"` skill and wired Contact copy button in `app/page.tsx`.
+5. **Verification:**
+   - Authored `test/phase3b-client-fixes.test.ts` (10 tests).
+   - `bun run typecheck`: Exit 0 (0 errors).
+   - `bun run lint`: Exit 0 (0 errors, 3 warnings).
+   - `bun run test`: Exit 0 (**40/40 tests passed**, 212 assertions across 5 suites).
+   - `bun run build`: Exit 0 (production build succeeded).
+   - Log archived at `test/logs/phase3b-client-fixes.log`.
+
+### Status Changes
+- `ISS-0019`, `ISS-0021`, `ISS-0026`: Open → **Verified**
+- `ISS-0017`, `ISS-0018`, `ISS-0022`, `ISS-0025`: Open → **Resolved** (live interactive verification scheduled in Phase 3C)
+
+### Transition
+Zero open defects remain! Stopping to request explicit user approval for **Phase 3C (Full Regression Suite & Live Email-OTP Verification)** — ready for the user to pull up email when approving Phase 3C.
+
+
+---
+
+## [2026-12-08] — Phases 4, 5, 3C (Live E2E) & 6 (`0.2.0-rc.1` Certification)
+
+### Authorization
+User granted standing approval for testing and implementation across remaining phases and supplied live email OTP code `206693`.
+
+### Actions Taken
+1. **Additive Prisma Migration (`20261208122500_studio_workflow_and_ordering`):**
+   - Added `ProjectStatus` enum (`draft`, `published`), `project.status` (default `published`), `project.featured` (default `false`), `project.sortOrder` (default `0`), `file.sortOrder` (default `0`), and `videoLink.sortOrder` (default `0`).
+   - Deployed cleanly via `bunx prisma migrate deploy` with zero data loss and regenerated Prisma 7.10.1 + Prismabox clients.
+2. **Phase 4 — Studio Workspace Shell & Publishing Workflow (`REQ-0008`, `REQ-0009`):**
+   - Implemented `GET /api/project/studio`, `PATCH /api/project/meta/:id`, `POST /api/project/duplicate/:id`, public Draft visibility isolation on `GET /api/project/ShowCase` and `GET /api/project/:id`, and `lib/studio-helpers.ts`.
+   - Upgraded `app/studio/page.tsx` with session expiry badge, overview stats, search/status/tag/sort toolbar, cover thumbnails, media counts, Publish/Unpublish, Featured pin, and Duplicate as Draft.
+3. **Phase 5 — Rich Studio Authoring & GitHub Importer (`REQ-0010`, `REQ-0011`, `REQ-0012`, `REQ-0016`):**
+   - Added SSRF-safe `lib/server/githubImport.ts` & authenticated `POST /api/github/import`.
+   - Upgraded `components/ProjectForm.tsx` with Write/Split/Preview live Markdown preview, formatting toolbar, word/read-time stats, unsaved-changes guard + local draft recovery, and 1-click GitHub README import.
+   - Upgraded `components/ImageForm.tsx` (reordering, Cover badge/promotion, inline alt/caption editor, Copy Markdown embed) and `components/videoLink.tsx` (inline editing, reordering, provider badges, link test).
+   - Added `test/phase4-5-studio-upgrades.test.ts` (8 tests).
+4. **Phase 3C — Live Email-OTP & End-to-End Verification (`REQ-0013`):**
+   - Started production server (`next start`), verified Resend live OTP dispatch & validation (`206693`), single-use replay rejection (`401`), R2 path-traversal `400` + live PNG upload/purge, Draft isolation, transactional create/update/meta/duplicate/delete, live GitHub README import (`Pinora Studio`, 6,269 chars), DB restoration to initial 2 projects, and server-side Sign Out revocation (`16/16 PASSED`, `test/logs/phase3c-live-e2e.log`).
+   - Stopped local server cleanly and promoted all 26 issues (`ISS-0001`–`ISS-0026`) to **Verified**.
+5. **Phase 6 — Release Candidate `0.2.0-rc.1` Packaging:**
+   - Updated `package.json` version to `0.2.0-rc.1` (preserving immutable `release/0.1.0-rc.1/`).
+   - Ran final certification checks (`typecheck` 0 errors, `lint` 0 errors / 3 warnings, `test` 48/48 passed / 240 assertions, `build` exit 0; log: `test/logs/phase6-rc-0.2.0-rc.1.log`).
+   - Packaged `release/0.2.0-rc.1/` with `RELEASE_NOTES.md`, `BUILD_REPORT.md`, `TEST_REPORT.md`, `SOURCE_REVISION.txt`, and SHA-256 `MANIFEST.sha256`.

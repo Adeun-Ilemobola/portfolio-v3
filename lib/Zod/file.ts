@@ -29,6 +29,7 @@ const BaseFileSchema = z.object({
   size: z.number().nonnegative(),
   alt: z.string().optional(),
   caption: z.string().optional(),
+  sortOrder: z.number().int().nonnegative().default(0),
   projectId: z.string().default(""),
   uploadStatus: UploadStatusSchema.default("idle"),
 });

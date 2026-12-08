@@ -28,6 +28,11 @@ enum FileKindSchema {
   other
 }
 
+enum ProjectStatus {
+  draft
+  published
+}
+
 model file {
   id       String         @id @default(uuid())
   name     String
@@ -38,8 +43,9 @@ model file {
   remoteUrl String
   cloudKey  String
 
-  alt     String?
-  caption String?
+  alt       String?
+  caption   String?
+  sortOrder Int            @default(0)
 
   projectId String
   createdAt DateTime @default(now())
@@ -48,14 +54,17 @@ model file {
 }
 
 model project {
-  id          String  @id @default(uuid())
+  id          String        @id @default(uuid())
   title       String
   description String
   url         String?
   githubUrl   String?
-  tags        String[] @default([])
+  tags        String[]      @default([])
+  status      ProjectStatus @default(published)
+  featured    Boolean       @default(false)
+  sortOrder   Int           @default(0)
 
-  files file[]
+  files  file[]
   videos videoLink[]
 
   createdAt DateTime @default(now())
@@ -66,6 +75,7 @@ model videoLink {
   id        String   @id @default(uuid())
   url       String
   capture   String
+  sortOrder Int      @default(0)
   projectId String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

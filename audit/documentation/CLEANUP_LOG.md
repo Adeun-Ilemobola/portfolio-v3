@@ -38,3 +38,49 @@ This log tracks temporary files, build outputs, diagnostic dumps, and test artif
   - Zero dangling or zombie processes.
 - **Current Leftovers / Unresolved:**
   - None. Workspace is in a pristine, reproducible, fully certified state.
+
+
+### [2026-12-08] — Phase 0 Re-Audit & Studio Upgrade Sync
+- **Operation:** Non-destructive Phase 0 delta re-audit (`2026-12-08-reaudit-studio-upgrade`).
+- **Created Artifacts:**
+  - Diagnostic baseline log: `test/logs/2026-12-08-reaudit-baseline.log`
+  - Dated audit snapshot: `audit/history/2026-12-08-reaudit-studio-upgrade/SNAPSHOT_SUMMARY.md`, `FINDINGS_DELTA.md`
+  - New issue files: `audit/issues/high/ISS-0016.md`–`ISS-0020.md`, `audit/issues/medium/ISS-0021.md`–`ISS-0025.md`, `audit/issues/low/ISS-0026.md`
+- **Retained Evidence:**
+  - `test/logs/2026-12-08-reaudit-baseline.log` retained to document the missing `node_modules/` environment state and undeclared dependency finding (`ISS-0023`).
+- **Cleaned Artifacts:**
+  - None required (no temporary builds, servers, or synthetic test runs created during Phase 0).
+- **Current Leftovers / Unresolved:**
+  - Workspace has no `node_modules/` directory installed yet (prerequisite for Phase 3A `bun install`).
+  - Zero product source files or `release/0.1.0-rc.1/` files were modified.
+
+
+### [2026-12-08] — Phase 3A Implementation & Verification
+- **Operation:** Clean dependency extraction, backend hardening implementation, and full verification run.
+- **Created Artifacts:**
+  - Disposable Bun cache directory: `test/build/bun-cache/` (used to work around corrupted global Windows cache entries for `prisma` and `typescript`).
+  - Verification suite: `test/phase3a-backend-hardening.test.ts`.
+  - Verification log: `test/logs/phase3a-backend-hardening.log`.
+  - Standard Next.js build cache updated under `.next/` and Prisma client generated under `generated/`.
+- **Retained Evidence:**
+  - `test/phase3a-backend-hardening.test.ts` and `test/logs/phase3a-backend-hardening.log`.
+- **Cleaned Artifacts:**
+  - Removed disposable `test/build/bun-cache/` immediately after clean `node_modules/` extraction.
+- **Current Leftovers / Unresolved:**
+  - None outside standard gitignored `node_modules/`, `.next/`, and `generated/`.
+
+
+### [2026-12-08] — Phases 3B, 3C, 4, 5 & 6 Certification Cleanup
+- **Operation:** Automated tests, live E2E verification with real OTP/R2/Postgres, and `0.2.0-rc.1` RC packaging.
+- **Created Artifacts:**
+  - Test suites: `test/phase3b-client-fixes.test.ts`, `test/phase4-5-studio-upgrades.test.ts`.
+  - Temporary live E2E script: `test/runs/phase3c-live-e2e.ts` (deleted immediately after run).
+  - Temporary DB/R2 E2E test projects + 1×1 PNG pixel (`portfolio/2026/local-e2e-7cde5ca3.png`) — cleanly deleted via `DELETE /api/project/remove/:id`, restoring DB to exact initial count (2 projects).
+  - Evidence logs: `test/logs/phase3b-client-fixes.log`, `test/logs/phase4-5-studio-upgrades.log`, `test/logs/phase3c-live-e2e.log`, `test/logs/phase6-rc-0.2.0-rc.1.log`.
+  - Certified RC package: `release/0.2.0-rc.1/` (`RELEASE_NOTES.md`, `BUILD_REPORT.md`, `TEST_REPORT.md`, `SOURCE_REVISION.txt`, `MANIFEST.sha256`).
+- **Cleaned Artifacts:**
+  - Deleted `test/runs/phase3c-live-e2e.ts`.
+  - Stopped background Next.js production server daemon (`task-338`) cleanly.
+  - Revoked live E2E admin session token via `POST /api/auth/session/logout`.
+- **Current Leftovers / Unresolved:**
+  - None. Zero dangling processes, zero temporary test DB/R2 records, prior `release/0.1.0-rc.1/` preserved immutably.

@@ -45,7 +45,7 @@ const skillGroups = [
       "Raspberry Pi",
       "A/V Equipment",
       "ESP-IDF",
-      "Raspberry Pi", "C++", "GPIO", "PWM", "SPI", "I²C", "serial communication"
+      "C++", "GPIO", "PWM", "SPI", "I²C", "serial communication"
     ],
   },
   {
@@ -397,8 +397,24 @@ function ContactPopup({ SetShow, show }: ContactPopupProps) {
                     </InputGroupButton>
 
                     <InputGroupButton
+                      type="button"
                       variant="ghost"
                       size="icon-xs"
+                      title="Copy message"
+                      aria-label="Copy message"
+                      onClick={async () => {
+                        const text = payload.message ?? "";
+                        if (!text.trim()) {
+                          toast.error("Nothing to copy yet.");
+                          return;
+                        }
+                        try {
+                          await navigator.clipboard.writeText(text);
+                          toast.success("Message copied to clipboard.");
+                        } catch {
+                          toast.error("Failed to copy message.");
+                        }
+                      }}
                       className="text-muted-foreground hover:text-foreground"
                     >
                       <IconCopy size={14} />

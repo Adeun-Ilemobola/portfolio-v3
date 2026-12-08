@@ -9,6 +9,16 @@ const ALLOWED_IMAGE_TYPES = new Set([
   "image/avif",
 ]);
 
+const MIME_TO_EXTENSION: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif",
+};
+
+const ALLOWED_IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif", "avif"]);
+
 export function validateImageFile(input: {
   fileName: string;
   contentType: string;
@@ -30,9 +40,38 @@ export function validateImageFile(input: {
   return safeName;
 }
 
-export function buildObjectKey(fileName: string , id: string) {
-  const ext = fileName.includes(".") ? fileName.split(".").pop() : "bin";
-  return `portfolio/${new Date().getFullYear()}/${id}.${ext}`;
+export function sanitizeObjectId(id: string): string {
+  const trimmed = id.trim();
+  if (!trimmed || trimmed.includes("..") || trimmed.includes("/") || trimmed.includes("\\")) {
+    throw new Error("Invalid file identifier.");
+  }
+
+  const sanitized = trimmed.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+  if (!sanitized) {
+    throw new Error("Invalid file identifier.");
+  }
+
+  return sanitized;
+}
+
+export function buildObjectKey(fileName: string, id: string, contentType?: string) {
+  const safeId = sanitizeObjectId(id);
+
+  let ext: string | undefined;
+  if (contentType && MIME_TO_EXTENSION[contentType]) {
+    ext = MIME_TO_EXTENSION[contentType];
+  } else {
+    const rawExt = fileName.includes(".") ? fileName.split(".").pop()?.toLowerCase() : undefined;
+    if (rawExt && ALLOWED_IMAGE_EXTENSIONS.has(rawExt)) {
+      ext = rawExt;
+    }
+  }
+
+  if (!ext) {
+    throw new Error("Unsupported image file extension.");
+  }
+
+  return `portfolio/${new Date().getFullYear()}/${safeId}.${ext}`;
 }
 
 export function getPublicFileUrl(key: string) {

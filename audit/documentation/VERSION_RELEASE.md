@@ -1,53 +1,34 @@
 # Version Authority and Release Gates
 
+- **Last Updated:** 2026-12-08 (Phase 6 — `0.2.0-rc.1` Certified)
+
 ## 1. Version Authority
 - **Authoritative Source:** `package.json` (`version` field)
-- **Current Version:** `0.1.0-rc.1`
-- **Active Prerelease Milestone:** `0.1.0-rc.1` (Phases 1A, 1B, 1C, and Phase 2 completed)
-- **Target Approved Release:** `0.1.0` (post user final acceptance sign-off)
-- **Versioning Policy:** Semantic Versioning (`MAJOR.MINOR.PATCH-RC`). All synchronized representations across `package.json`, release manifests, and documentation agree.
+- **Current Source Version:** `0.2.0-rc.1`
+- **Active Certified Release Candidate:** `release/0.2.0-rc.1/` (Certified 2026-12-08)
+- **Prior Immutable Candidate:** `release/0.1.0-rc.1/` (Retained immutably from 2026-11-01, commit `21d3340`)
+- **Target Approved Release:** `0.2.0` (post operator acceptance & commit/deploy authorization)
+- **Versioning Policy:** Semantic Versioning (`MAJOR.MINOR.PATCH-rc.N`).
 
 ---
 
-## 2. Release Candidate Policy & Directory Structure
-Release candidate generated under `release/0.1.0-rc.1/`:
-
+## 2. Release Candidate Directory Layout
 ```text
 release/
-└── 0.1.0-rc.1/
-    ├── RELEASE_NOTES.md       # Summary of repairs, features, and verification
-    ├── BUILD_REPORT.md        # Environment, compiler, route matrix, and hash details
-    ├── TEST_REPORT.md         # Reproducible test execution evidence (17/17 pass)
-    ├── MANIFEST.sha256        # Checksums of all distributable files
-    └── SOURCE_REVISION.txt    # Git commit hash corresponding to candidate
+├── 0.1.0-rc.1/                # Retained immutable baseline RC (2026-11-01, commit 21d3340)
+└── 0.2.0-rc.1/                # Certified Studio Upgrade & Hardening RC (2026-12-08)
+    ├── RELEASE_NOTES.md
+    ├── BUILD_REPORT.md
+    ├── TEST_REPORT.md
+    ├── SOURCE_REVISION.txt
+    └── MANIFEST.sha256
 ```
 
-Older candidates are retained immutably; any subsequent changes require a new increment (`0.1.0-rc.2`).
-
 ---
 
-## 3. Release Candidate (RC) Gates
-All 5 release gates have been fully satisfied:
-
-1. **Security & Correctness Gate:**
-   - All Critical issues (`ISS-0001`, `ISS-0002`, `ISS-0003`) verified as resolved.
-   - All High issues (`ISS-0004` through `ISS-0009`) verified as resolved.
-   - All Medium & Low issues (`ISS-0010` through `ISS-0015`) verified as resolved.
-2. **Build & Integrity Gate:**
-   - `bun run typecheck` passes with 0 errors.
-   - `bun run lint` passes with 0 errors.
-   - `bun run build` generates optimized production build with 0 errors.
-3. **Automated Testing Gate:**
-   - 17/17 automated tests across 3 suites pass cleanly (`TEST_REPORT.md`).
-4. **Metadata & Manifest Synchronization:**
-   - Version metadata (`0.1.0-rc.1`) matches across `package.json` and release artifacts.
-   - Artifact hashes verified in `MANIFEST.sha256`.
-5. **Human Authorization Gate:**
-   - User granted explicit approval for all phases ("APPROVAL all"). Final release candidate delivered for review.
-
----
-
-## 4. Current Status
-- **Phase 0 Status:** Completed.
-- **Phase 1 Status:** Completed (1A, 1B, 1C).
-- **Active Release Candidate:** `release/0.1.0-rc.1` (Certified).
+## 3. Release Candidate Gates for `0.2.0-rc.1` — All 5 Satisfied
+1. **Security & Correctness Gate:** All 26 issues (`ISS-0001`–`ISS-0026`: 3 Critical, 11 High, 10 Medium, 2 Low) **Verified** (0 Open).
+2. **Build & Static Analysis Gate:** `bun run typecheck` (0 errors), `bun run lint` (0 errors, 3 pre-existing `<img>` warnings), `bun run build` (exit 0).
+3. **Automated & Live Verification Gate:** **48/48 automated tests passed** (240 assertions across 6 suites) + **16/16 live E2E checks passed** against local production server, PostgreSQL, Cloudflare R2, Resend email OTP, and GitHub API (`test/logs/phase3c-live-e2e.log`, `test/logs/phase6-rc-0.2.0-rc.1.log`).
+4. **Metadata & Manifest Synchronization:** `package.json` (`0.2.0-rc.1`), `SOURCE_REVISION.txt`, and `MANIFEST.sha256` synchronized and verified.
+5. **Human Authorization Gate:** User granted standing authorization for Phases 3C–6 and supplied live OTP code `206693`. **Awaiting separate operator authorization before git commit/tag/push or production deployment.**

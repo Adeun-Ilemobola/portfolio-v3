@@ -1,6 +1,31 @@
-import { Resend } from 'resend';
+import { Resend } from "resend";
 
-const resend = new Resend(process.env.ReSEND_API_KEY);
+let cachedResend: Resend | null = null;
+let cachedApiKey: string | undefined;
+
+function getResendClient(): Resend | null {
+  const apiKey = process.env.ReSEND_API_KEY?.trim();
+  if (!apiKey) {
+    return null;
+  }
+  if (!cachedResend || cachedApiKey !== apiKey) {
+    cachedResend = new Resend(apiKey);
+    cachedApiKey = apiKey;
+  }
+  return cachedResend;
+}
+
+export type ResendSendResult = {
+  data?: { id?: string } | null;
+  error?: { name?: string; message?: string } | null;
+};
+
+export function isResendDeliverySuccess(result: ResendSendResult | null | undefined): boolean {
+  if (!result || result.error) {
+    return false;
+  }
+  return Boolean(result.data?.id);
+}
 
 type NewContact = {
   email: string;
@@ -159,31 +184,55 @@ type EmailMap = {
 
 
 
- const sendEmail = async (to: string, subject: string, html: string) => {
+const sendEmail = async (to: string | undefined, subject: string, html: string) => {
+  const recipient = to?.trim();
+  if (!recipient) {
+    console.error("Error sending email: Missing RE_SEND_FROM_EMAIL recipient");
+    return false;
+  }
+
+  const resend = getResendClient();
+  if (!resend) {
+    console.error("Error sending email: Missing ReSEND_API_KEY");
+    return false;
+  }
+
   try {
-    const data = await resend.emails.send({
-      from: "Admin <no-reply@send.adeunilemobola.dev>"!,
-      to,
+    const result = await resend.emails.send({
+      from: "Admin <no-reply@send.adeunilemobola.dev>",
+      to: recipient,
       subject,
       html,
     });
-    console.log('Email sent successfully:', data);
+
+    if (!isResendDeliverySuccess(result)) {
+      console.error("Resend rejected email send:", result?.error ?? "No email ID returned");
+      return false;
+    }
+
     return true;
   } catch (error) {
-    console.error('Error sending email:', error);
+    console.error("Error sending email:", error);
     return false;
   }
 };
 
 
-export async function emailSwitcher<T extends keyof EmailMap>( type: T, payload: EmailMap[T]): Promise<boolean> {
+export async function emailSwitcher<T extends keyof EmailMap>(type: T, payload: EmailMap[T]): Promise<boolean> {
     switch (type) {
-        case 'contact':
-            return await sendEmail(process.env.RE_SEND_FROM_EMAIL!, "New contact submission", createNewContactEmailHtml(payload as EmailMap['contact']));
-        case 'sendCode':
-            return await sendEmail(process.env.RE_SEND_FROM_EMAIL!, "Your login code", createSendCodeEmailHtml(payload as EmailMap['sendCode']));
+        case "contact":
+            return await sendEmail(
+                process.env.RE_SEND_FROM_EMAIL,
+                "New contact submission",
+                createNewContactEmailHtml(payload as EmailMap["contact"])
+            );
+        case "sendCode":
+            return await sendEmail(
+                process.env.RE_SEND_FROM_EMAIL,
+                "Your login code",
+                createSendCodeEmailHtml(payload as EmailMap["sendCode"])
+            );
         default:
             throw new Error(`Unsupported email type: ${type}`);
     }
-                
 }
