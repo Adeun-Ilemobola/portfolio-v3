@@ -1,12 +1,12 @@
 # Version Authority and Release Gates
 
-- **Last Updated:** 2026-12-08 (Phase 6 — `0.2.0-rc.1` Certified)
+- **Last Updated:** 2026-12-08 (Phase 7 — `0.3.0-rc.1` Certified & Pushed)
 
 ## 1. Version Authority
 - **Authoritative Source:** `package.json` (`version` field)
-- **Current Source Version:** `0.2.0-rc.1`
-- **Active Certified Release Candidate:** `release/0.2.0-rc.1/` (Certified 2026-12-08)
-- **Prior Immutable Candidate:** `release/0.1.0-rc.1/` (Retained immutably from 2026-11-01, commit `21d3340`)
+- **Current Source Version:** `0.3.0-rc.1`
+- **Active Certified Release Candidate:** `release/0.3.0-rc.1/` (Certified 2026-12-08 — Quick-View Video + GitHub Projects Import)
+- **Prior Immutable Candidates:** `release/0.1.0-rc.1/` (`21d3340`), `release/0.2.0-rc.1/` (`36ce356`)
 - **Target Approved Release:** `0.2.0` (post operator acceptance & commit/deploy authorization)
 - **Versioning Policy:** Semantic Versioning (`MAJOR.MINOR.PATCH-rc.N`).
 

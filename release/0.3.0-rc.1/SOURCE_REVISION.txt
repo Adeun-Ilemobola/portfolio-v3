@@ -1,0 +1,4 @@
+base_commit=36ce356
+version=0.3.0-rc.1
+date=2026-12-08
+scope=phase7_quick_view_video_and_github_projects_import

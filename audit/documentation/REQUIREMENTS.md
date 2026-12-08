@@ -19,10 +19,10 @@ This document tracks functional, non-functional, and chat-supplied requirements 
 | REQ-0011 | Enhanced Studio Media Manager (Reordering, Cover Image, Alt/Caption & Markdown Embed Copy) | Verified | Studio Enhancement (Chat) | Phase 5 | `prisma/schema.prisma`, `components/ImageForm.tsx`, `app/api/[[...slugs]]/app.ts` | ISS-0022, ISS-0024 |
 | REQ-0012 | Enhanced Studio Video Link Authoring (Inline Edit, Reordering & Provider Badges) | Verified | Studio Enhancement (Chat) | Phase 5 | `components/videoLink.tsx`, `components/ProjectForm.tsx` | ISS-0021 |
 | REQ-0013 | Live End-to-End Email OTP & Studio CRUD Verification Gate | Verified | Verification (Chat) | Phase 3C | `/studio`, `/api/auth/session/*`, `/api/project/*`, `/api/file/*` | ISS-0016, ISS-0017, ISS-0020 |
-| REQ-0014 | Quick-View Video Playback Support (Inline/Modal Video Preview) | Deferred | Future Enhancement (Chat) | Unscheduled (Future) | `components/ProjectShowcase.tsx`, `components/ProjectListing.tsx` | — |
+| REQ-0014 | Quick-View Video Playback Support (Inline/Modal Video Preview) | Verified | Future Enhancement (Chat) | Phase 7 (`0.3.0-rc.1`) | `lib/video-embed.ts`, `components/VideoQuickViewModal.tsx`, `ProjectShowcase.tsx`, `ProjectListing.tsx`, `app/page.tsx`, `videoLink.tsx` | — |
 | REQ-0015 | Existing Outdated Portfolio Content (Acknowledged Non-Defect) | Accepted Boundary | Content / Scope (Chat) | N/A | Portfolio database content | — |
 | REQ-0016 | One-Click "Import from GitHub" in Studio (Auto-Fill README, Title, Links & Tags) | Verified | Studio Enhancement (Chat) | Phase 5 | `lib/server/githubImport.ts`, `app/api/[[...slugs]]/app.ts`, `components/ProjectForm.tsx` | — |
-| REQ-0017 | Populate 5 User-Provided GitHub Projects into Portfolio (via READMEs) | Ready (Awaiting User Trigger) | Content Population (Chat) | On Demand via Studio | Portfolio CMS / Studio (`Hex-management`, `pinora_studio`, `pinora_cli`, `Pinora_Templat`, `pi5-project-template`) | — |
+| REQ-0017 | Populate 5 User-Provided GitHub Projects into Portfolio (via READMEs) | Verified | Content Population (Chat) | Completed (`2026-12-08`) | PostgreSQL DB (6 published projects: 4 imported + existing `Pinora` & `2D LiDAR Prototype`) | — |
 
 ---
 

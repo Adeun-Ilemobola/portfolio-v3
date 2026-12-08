@@ -8,6 +8,8 @@ import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Card, CardContent } from "./ui/card";
 import { ArrowDown, ArrowUp, Check, ExternalLink, Pencil, Play, X } from "lucide-react";
+import VideoQuickViewModal from "./VideoQuickViewModal";
+import { resolveVideoEmbed, type VideoEmbedProvider } from "@/lib/video-embed";
 
 type VideoLinkFormProps = {
   videos: VideoLink[];
@@ -18,30 +20,10 @@ type VideoLinkFormProps = {
   isDisabled?: boolean;
 };
 
-export type VideoProvider = "YouTube" | "Vimeo" | "Loom" | "Direct Video" | "External";
+export type VideoProvider = VideoEmbedProvider;
 
 export function detectVideoProvider(rawUrl: string): VideoProvider {
-  try {
-    const parsed = new URL(rawUrl.trim());
-    const host = parsed.hostname.toLowerCase();
-    const path = parsed.pathname.toLowerCase();
-
-    if (host.includes("youtube.com") || host.includes("youtu.be")) {
-      return "YouTube";
-    }
-    if (host.includes("vimeo.com")) {
-      return "Vimeo";
-    }
-    if (host.includes("loom.com")) {
-      return "Loom";
-    }
-    if (/\.(mp4|webm|mov|m4v|ogg)$/.test(path)) {
-      return "Direct Video";
-    }
-    return "External";
-  } catch {
-    return "External";
-  }
+  return resolveVideoEmbed(rawUrl).provider;
 }
 
 export function createVideoLinkEntry(input: { url: string; capture: string; sortOrder?: number }) {
@@ -71,6 +53,8 @@ export default function VideoLinkForm({
   const [editUrl, setEditUrl] = useState("");
   const [editCapture, setEditCapture] = useState("");
   const [editError, setEditError] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState(0);
 
   function handleSubmit() {
     const validated = createVideoLinkEntry({ url, capture, sortOrder: videos.length });
@@ -137,6 +121,13 @@ export default function VideoLinkForm({
 
   return (
     <div className="flex flex-col gap-3">
+      <VideoQuickViewModal
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        videos={videos}
+        initialIndex={previewIndex}
+        projectTitle="Studio Video Preview"
+      />
       <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_1fr_auto] md:items-start">
         <Field>
           <FieldLabel htmlFor="video-url">URL</FieldLabel>
@@ -240,15 +231,29 @@ export default function VideoLinkForm({
                         </p>
 
                         <div className="flex items-center justify-between gap-1 pt-1">
-                          <a
-                            href={video.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                          >
-                            <ExternalLink className="h-3 w-3" />
-                            Test link
-                          </a>
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPreviewIndex(index);
+                                setPreviewOpen(true);
+                              }}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                            >
+                              <Play className="h-3 w-3" />
+                              Quick preview
+                            </button>
+
+                            <a
+                              href={video.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
+                            >
+                              <ExternalLink className="h-3 w-3" />
+                              Open
+                            </a>
+                          </div>
 
                           <div className="flex items-center gap-1">
                             {ReorderVideos && (

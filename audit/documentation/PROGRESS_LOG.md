@@ -254,3 +254,24 @@ User granted standing approval for testing and implementation across remaining p
    - Updated `package.json` version to `0.2.0-rc.1` (preserving immutable `release/0.1.0-rc.1/`).
    - Ran final certification checks (`typecheck` 0 errors, `lint` 0 errors / 3 warnings, `test` 48/48 passed / 240 assertions, `build` exit 0; log: `test/logs/phase6-rc-0.2.0-rc.1.log`).
    - Packaged `release/0.2.0-rc.1/` with `RELEASE_NOTES.md`, `BUILD_REPORT.md`, `TEST_REPORT.md`, `SOURCE_REVISION.txt`, and SHA-256 `MANIFEST.sha256`.
+
+
+---
+
+## [2026-12-08] — Phase 7: Push `0.2.0-rc.1`, GitHub Project Import (`REQ-0017`) & Quick-View Video System (`REQ-0014`, `0.3.0-rc.1`)
+
+### Authorization
+User explicitly authorized committing & pushing `0.2.0-rc.1`, importing the new GitHub projects, and implementing the Quick-View Video system.
+
+### Actions Taken
+1. **Committed & Pushed `0.2.0-rc.1`:** Committed `36ce356` and pushed `21d3340..36ce356` to `origin/main` to trigger live site update.
+2. **Imported GitHub Projects (`REQ-0017`):**
+   - Added 4 published projects via `importGitHubRepository()`: `Hex Management` (17,899-char README, `https://hex-management.vercel.app/`), `Pinora Studio` (6,269-char README), `Pinora CLI` (3,796-char README), and `Raspberry Pi 5 CustomTkinter Hardware Template` (9,230-char README).
+   - Skipped `Pinora_Templat` cleanly because existing `Pinora` (`ff5ad6eb-1c07-47e6-ac31-06078e8370ea`) already points to it (total DB projects: 6).
+3. **Quick-View Video System (`REQ-0014`):**
+   - Created `lib/video-embed.ts` (YouTube `youtube-nocookie`, Vimeo, Loom, Google Drive, Direct HTML5 `.mp4`/`.webm`/`.mov`/`.m4v`/`.ogg`, safe scheme filtering & fallback) and `components/VideoQuickViewModal.tsx` (16:9 modal, multi-clip playlist switcher, keyboard navigation, Open Original link).
+   - Wired across `app/api/[[...slugs]]/app.ts` (`ShowCase` includes lightweight `videos`), `components/ProjectShowcase.tsx`, `components/ProjectListing.tsx`, `app/page.tsx`, and `components/videoLink.tsx` (Studio quick preview).
+4. **Verification & RC `0.3.0-rc.1`:**
+   - Added `test/phase7-video-quickview.test.ts` (4 tests → **52/52 passed**, 267 assertions across 7 suites).
+   - `bun run typecheck` (0 errors), `bun run lint` (0 errors, 3 pre-existing `<img>` warnings), `bun run build` (exit 0); log archived at `test/logs/phase7-video-quickview.log`.
+   - Packaged `release/0.3.0-rc.1/` with SHA-256 manifest (preserving `release/0.1.0-rc.1/` and `release/0.2.0-rc.1/` immutably).

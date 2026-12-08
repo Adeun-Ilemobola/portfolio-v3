@@ -1,28 +1,29 @@
 # Test and Verification Report
 
 - **Initial Baseline & 0.1.0-rc.1 Certification Date:** 2026-11-01
-- **Latest Verification & `0.2.0-rc.1` Certification Date:** 2026-12-08
+- **Latest Verification & `0.3.0-rc.1` Certification Date:** 2026-12-08
 
 ---
 
 ## 1. Test Harness Inventory
 - **Active Runner:** Bun native test runner (`bun test test/`)
-- **Active Test Suites (6 files · 48 tests · 240 assertions):**
+- **Active Test Suites (7 files · 52 tests · 267 assertions):**
   - [`test/phase1a-auth.test.ts`](../../test/phase1a-auth.test.ts) (7 tests)
   - [`test/phase1b-data-integrity.test.ts`](../../test/phase1b-data-integrity.test.ts) (6 tests)
   - [`test/phase1c-verification.test.ts`](../../test/phase1c-verification.test.ts) (4 tests)
   - [`test/phase3a-backend-hardening.test.ts`](../../test/phase3a-backend-hardening.test.ts) (13 tests)
   - [`test/phase3b-client-fixes.test.ts`](../../test/phase3b-client-fixes.test.ts) (10 tests)
   - [`test/phase4-5-studio-upgrades.test.ts`](../../test/phase4-5-studio-upgrades.test.ts) (8 tests)
+  - [`test/phase7-video-quickview.test.ts`](../../test/phase7-video-quickview.test.ts) (4 tests — YouTube, Vimeo, Loom, Google Drive, Direct HTML5 video, unsafe scheme blocking)
 
 ---
 
-## 2. Final `0.2.0-rc.1` Certification Results (2026-12-08)
+## 2. Final `0.3.0-rc.1` Certification Results (2026-12-08)
 
-### Automated Verification ([`test/logs/phase6-rc-0.2.0-rc.1.log`](../../test/logs/phase6-rc-0.2.0-rc.1.log))
+### Automated Verification ([`test/logs/phase7-video-quickview.log`](../../test/logs/phase7-video-quickview.log))
 - `bun run typecheck` (`tsc --noEmit`): **PASSED** (Exit 0, 0 errors)
 - `bun run lint` (`eslint`): **PASSED** (Exit 0, 0 errors, 3 pre-existing `<img>` warnings)
-- `bun run test` (`bun test test/`): **PASSED** (Exit 0 — **48/48 tests passed**, 240 assertions across 6 suites)
+- `bun run test` (`bun test test/`): **PASSED** (Exit 0 — **52/52 tests passed**, 267 assertions across 7 suites)
 - `bun run build` (`bunx prisma generate && next build --webpack`): **PASSED** (Exit 0 — all routes compiled cleanly)
 
 ### Live End-to-End Verification ([`test/logs/phase3c-live-e2e.log`](../../test/logs/phase3c-live-e2e.log))

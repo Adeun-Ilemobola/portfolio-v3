@@ -1,9 +1,9 @@
 # Phased Delivery Roadmap
 
-- **Last Updated:** 2026-12-08 (Phase 6 — `0.2.0-rc.1` Certified)
-- **Completed Baseline:** Phases 0, 1A, 1B, 1C, 2 (`release/0.1.0-rc.1`), **Phase 3A**, **Phase 3B**, **Phase 3C**, **Phase 4**, **Phase 5**, **Phase 6 (`release/0.2.0-rc.1`)**
-- **Current Stage:** **All Authorized Phases Complete — `release/0.2.0-rc.1` Certified** (Awaiting operator release/commit/deploy decision)
-- **Authoritative Version:** `0.2.0-rc.1`
+- **Last Updated:** 2026-12-08 (Phase 7 — `0.3.0-rc.1` Certified & Pushed)
+- **Completed Baseline:** Phases 0–2 (`0.1.0-rc.1`), Phases 3A–6 (`0.2.0-rc.1`, commit `36ce356`), **Phase 7 (`0.3.0-rc.1` — GitHub Content Import + Quick-View Video System)**
+- **Current Stage:** **All Requested Phases Complete — `release/0.3.0-rc.1/` Certified**
+- **Authoritative Version:** `0.3.0-rc.1`
 
 ---
 
@@ -151,5 +151,10 @@ flowchart TD
 
 ---
 
-### Deferred / Optional Future Backlog (Not Scheduled)
-- **`REQ-0014` — Quick-View Video Support:** Inline/modal video player (YouTube/Vimeo embed or HTML5 video) for quick viewing on `/project/[id]` and/or project listings. Explicitly deferred per user instruction (*"we can decide to do that later on"*).
+### Phase 7: Portfolio GitHub Import & Quick-View Video System (`REQ-0014`, `REQ-0017`)
+- **Status:** **Completed (2026-12-08 — `release/0.3.0-rc.1/` Certified)**
+- **Completed Deliverables:**
+  - Committed & pushed `0.2.0-rc.1` (`36ce356`) to `origin/main`.
+  - Imported 4 new published projects from GitHub READMEs (`Hex Management`, `Pinora Studio`, `Pinora CLI`, `Raspberry Pi 5 CustomTkinter Hardware Template`) while skipping duplicate `Pinora_Templat` (already linked to existing `Pinora`).
+  - Built `lib/video-embed.ts` + `components/VideoQuickViewModal.tsx` supporting YouTube (`youtube-nocookie`), Vimeo, Loom, Google Drive, Direct HTML5 videos, and safe external fallback across `/project/[id]`, `/` homepage listing, and `/studio`.
+  - Verified with `test/phase7-video-quickview.test.ts` (**52/52 tests passed**, 0 typecheck/lint errors, clean build) and packaged `release/0.3.0-rc.1/`.

@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import VideoQuickViewModal from "@/components/VideoQuickViewModal";
+import { resolveVideoEmbed } from "@/lib/video-embed";
 import { api } from "@/lib/eden";
 import type { ProjectStored } from "@/lib/Zod/project";
 import {
@@ -43,6 +45,8 @@ export default function ProjectShowcase({ projectId }: Props) {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [activeVideoIndex, setActiveVideoIndex] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -130,6 +134,13 @@ export default function ProjectShowcase({ projectId }: Props) {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 font-sans sm:px-6 lg:px-8">
+      <VideoQuickViewModal
+        open={videoModalOpen}
+        onOpenChange={setVideoModalOpen}
+        videos={project.videos}
+        initialIndex={activeVideoIndex}
+        projectTitle={project.title}
+      />
 
       {/* CLI / Breadcrumb Overlay */}
       <div className="flex items-center gap-2 pl-2 font-mono text-sm text-muted-foreground/80">
@@ -167,7 +178,21 @@ export default function ProjectShowcase({ projectId }: Props) {
           </div>
 
           {/* Action Toolbar */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {project.videos.length > 0 && (
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setActiveVideoIndex(0);
+                  setVideoModalOpen(true);
+                }}
+              >
+                <Play className="h-3.5 w-3.5" />
+                <span>Quick Watch ({project.videos.length})</span>
+              </Button>
+            )}
             {getSafeExternalUrl(project.url) && (
               <a
                 href={getSafeExternalUrl(project.url)!}
@@ -304,27 +329,54 @@ export default function ProjectShowcase({ projectId }: Props) {
                     video_logs
                   </h3>
                   <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
-                    {project.videos.map((video) => (
-                      <a
-                        key={video.id}
-                        href={video.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="group flex items-center gap-3 rounded-lg border border-border/30 bg-muted/5 p-3 transition-colors hover:border-primary/30 hover:bg-primary/5"
-                      >
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-border/40 bg-background/50 text-muted-foreground group-hover:text-primary">
-                          <Play className="h-3.5 w-3.5" />
+                    {project.videos.map((video, index) => {
+                      const resolved = resolveVideoEmbed(video.url);
+                      return (
+                        <div
+                          key={video.id}
+                          className="group flex items-center gap-2 rounded-lg border border-border/30 bg-muted/5 p-2.5 transition-colors hover:border-primary/30 hover:bg-primary/5"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveVideoIndex(index);
+                              setVideoModalOpen(true);
+                            }}
+                            className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                          >
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-border/40 bg-background/50 text-muted-foreground transition-colors group-hover:border-primary/40 group-hover:text-primary">
+                              <Play className="h-3.5 w-3.5" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="truncate font-mono text-xs font-medium text-foreground/90">
+                                  {video.capture}
+                                </span>
+                                <Badge variant="outline" className="shrink-0 font-mono text-[9px]">
+                                  {resolved.provider}
+                                </Badge>
+                              </div>
+                              <div className="truncate font-mono text-[10px] text-muted-foreground">
+                                Click for quick view
+                              </div>
+                            </div>
+                          </button>
+
+                          {resolved.safeOriginalUrl && (
+                            <a
+                              href={resolved.safeOriginalUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Open original video link"
+                              aria-label={`Open ${video.capture} in new tab`}
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/30 hover:text-primary"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                          )}
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate font-mono text-xs font-medium text-foreground/90">
-                            {video.capture}
-                          </div>
-                          <div className="truncate font-mono text-[10px] text-muted-foreground">
-                            {video.url}
-                          </div>
-                        </div>
-                      </a>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

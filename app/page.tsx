@@ -30,6 +30,8 @@ import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 import { api } from "@/lib/eden"
 import Link from "next/link"
+import VideoQuickViewModal from "@/components/VideoQuickViewModal"
+import type { VideoQuickViewItem } from "@/lib/video-embed"
 
 const skillGroups = [
   {
@@ -75,8 +77,15 @@ const skillGroups = [
 
 export default function Page() {
   const [showContact, setShowContact] = useState(false)
-  const [projects, setProjects] = useState<{ title: string, projectUrl: string, id: string }[]>([])
+  const [projects, setProjects] = useState<
+    { title: string; projectUrl: string; id: string; videos: VideoQuickViewItem[] }[]
+  >([])
   const [isLoading, setIsLoading] = useState(false)
+  const [quickVideoState, setQuickVideoState] = useState<{
+    open: boolean
+    title: string
+    videos: VideoQuickViewItem[]
+  }>({ open: false, title: "", videos: [] })
 
   useEffect(() => {
     async function fetchProjects() {
@@ -89,11 +98,20 @@ export default function Page() {
           return
         }
 
-        setProjects(data.response.map((project: { id: string; title: string }) => ({
-          title: project.title,
-          projectUrl: `/project/${project.id}`,
-          id: project.id,
-        })))
+        setProjects(
+          data.response.map(
+            (project: {
+              id: string
+              title: string
+              videos?: VideoQuickViewItem[]
+            }) => ({
+              title: project.title,
+              projectUrl: `/project/${project.id}`,
+              id: project.id,
+              videos: project.videos ?? [],
+            })
+          )
+        )
       } catch (error) {
         console.error("Failed to fetch projects:", error)
         toast.error("Failed to load projects. Please try again later.")
@@ -108,6 +126,12 @@ export default function Page() {
   return (
     <main className="flex min-h-screen flex-col backdrop-blur-[2px]">
       <ContactPopup show={showContact} SetShow={setShowContact} />
+      <VideoQuickViewModal
+        open={quickVideoState.open}
+        onOpenChange={(open) => setQuickVideoState((prev) => ({ ...prev, open }))}
+        videos={quickVideoState.videos}
+        projectTitle={quickVideoState.title}
+      />
 
       <section className="w-full min-h-svh flex justify-center items-center px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
         <div className="mx-auto flex w-full max-w-6xl">
@@ -193,6 +217,9 @@ export default function Page() {
               ...projects
             ]}
             isLoading={isLoading}
+            onQuickViewVideo={(title, videos) =>
+              setQuickVideoState({ open: true, title, videos })
+            }
           />
         </div>
       </section>

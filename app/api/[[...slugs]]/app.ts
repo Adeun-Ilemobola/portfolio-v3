@@ -97,6 +97,14 @@ const projectRouter = new Elysia({ prefix: "/project" })
                 title: true,
                 featured: true,
                 tags: true,
+                videos: {
+                    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+                    select: {
+                        id: true,
+                        url: true,
+                        capture: true,
+                    },
+                },
             },
         });
 

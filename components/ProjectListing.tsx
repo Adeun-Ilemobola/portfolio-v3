@@ -1,21 +1,32 @@
-import { ChevronDown, FolderOpen, FileCode2, Eye, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, FolderOpen, FileCode2, Eye, Pencil, Play, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "./ui/button";
+import type { VideoQuickViewItem } from "@/lib/video-embed";
 
 type Props = {
   listing: {
     id: string;
     title: string;
     projectUrl: string;
+    videos?: VideoQuickViewItem[];
   }[];
   edit?: boolean;
   isLoading?: boolean;
   onEdit?: (projectUrl: string) => void;
   onView?: (projectUrl: string) => void;
   onDelete?: (projectUrl: string) => void;
+  onQuickViewVideo?: (projectTitle: string, videos: VideoQuickViewItem[]) => void;
 };
 
-export default function ProjectListing({ listing, edit = false, isLoading = false, onEdit, onView, onDelete }: Props) {
+export default function ProjectListing({
+  listing,
+  edit = false,
+  isLoading = false,
+  onEdit,
+  onView,
+  onDelete,
+  onQuickViewVideo,
+}: Props) {
   return (
     <section
       className="
@@ -101,9 +112,29 @@ export default function ProjectListing({ listing, edit = false, isLoading = fals
                   <FileCode2 className="h-4 w-4 text-muted-foreground transition-colors duration-300 group-hover:text-primary" />
                 </div>
 
-                <span className="min-w-0 flex-1 truncate pr-0 text-sm transition-colors duration-300 sm:text-[1rem] sm:pr-14">
+                <span className="min-w-0 flex-1 truncate pr-0 text-sm transition-colors duration-300 sm:text-[1rem] sm:pr-4">
                   {project.title}
                 </span>
+
+                {!edit && project.videos && project.videos.length > 0 && onQuickViewVideo && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className="shrink-0 gap-1 border-primary/30 bg-primary/10 font-mono text-[11px] text-primary hover:bg-primary/20"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onQuickViewVideo(project.title, project.videos!);
+                    }}
+                    title={`Quick watch ${project.title} demo video`}
+                    aria-label={`Quick watch ${project.title} demo video`}
+                  >
+                    <Play className="h-3 w-3" />
+                    <span className="hidden sm:inline">Watch</span>
+                    <span>{project.videos.length > 1 ? `(${project.videos.length})` : ""}</span>
+                  </Button>
+                )}
               </LinkMode>
             ))}
 

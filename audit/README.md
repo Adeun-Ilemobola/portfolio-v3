@@ -5,10 +5,10 @@
 - **Active Mode:** **RE-AUDIT / DELTA-SYNC + STUDIO UPGRADE DELIVERY COMPLETE** (Framework v3.0)
 - **Repository Scope:** `c:\Dev\Web Dev\portfolio-v3`
 - **Initial Audit Date:** 2026-11-01 (`21d3340`, `0.1.0-rc.1`)
-- **Latest Audit / Delivery Date:** 2026-12-08 (`0.2.0-rc.1` Certified)
+- **Latest Audit / Delivery Date:** 2026-12-08 (`0.3.0-rc.1` Certified & Pushed)
 - **Latest Dated Snapshot:** [`audit/history/2026-12-08-reaudit-studio-upgrade/`](history/2026-12-08-reaudit-studio-upgrade/SNAPSHOT_SUMMARY.md) ([Findings Delta](history/2026-12-08-reaudit-studio-upgrade/FINDINGS_DELTA.md))
-- **Current Overall Status:** **All Authorized Phases Complete — `release/0.2.0-rc.1/` Certified (26/26 Issues Verified)**
-- **Source Version:** `0.2.0-rc.1` | **Active Certified RC:** `release/0.2.0-rc.1/` | **Prior Immutable RC:** `release/0.1.0-rc.1/`
+- **Current Overall Status:** **All Authorized Phases Complete — `release/0.3.0-rc.1/` Certified (26/26 Issues Verified, 52/52 Tests Pass)**
+- **Source Version:** `0.3.0-rc.1` | **Active Certified RC:** `release/0.3.0-rc.1/` | **Prior Immutable RCs:** `release/0.1.0-rc.1/`, `release/0.2.0-rc.1/`
 
 ---
 
@@ -46,14 +46,14 @@
 
 ## 3. Work Authorization, Chat Additions & Optional Next Actions
 
-- **Completed Work:** Phases 0–2 (`release/0.1.0-rc.1/`), 2026-12-08 Re-Audit, **Phase 3A, 3B, 3C (Live OTP E2E), 4, 5, and 6 (`release/0.2.0-rc.1/`)**.
+- **Completed Work:** Phases 0–2 (`release/0.1.0-rc.1/`), Phases 3A–6 (`release/0.2.0-rc.1/`, commit `36ce356`), and **Phase 7 (`release/0.3.0-rc.1/` — GitHub Import & Quick-View Video System)**.
 - **Chat-Requested Additions Delivered:**
-  - `REQ-0008`–`REQ-0012` & `REQ-0016` (Studio Workspace Shell, Draft/Published/Featured/Duplicate, live Markdown split preview + toolbar + draft recovery, Media Manager with ordering/Cover/alt+caption/Copy Markdown, inline Video Editor, and 1-click GitHub README importer) — **Verified**.
+  - `REQ-0008`–`REQ-0012` & `REQ-0016` (Studio Workspace Shell, Draft/Published/Featured/Duplicate, live Markdown split preview, Media Manager, Video Editor, 1-click GitHub README importer) — **Verified**.
   - `REQ-0013` (Live email-OTP & Studio E2E verification) — **Verified** (`16/16 PASSED`).
-  - `REQ-0014` (Quick-view video playback) — **Deferred** per user decision.
+  - `REQ-0014` (Quick-View Video modal across Showcase, Homepage & Studio) — **Verified**.
   - `REQ-0015` (Outdated portfolio content) — **Accepted non-defect**.
-  - `REQ-0017` (5 user-shared GitHub repos) — **Ready** for 1-click import in Studio whenever authorized.
-- **Pending Operator Decisions:** Review & accept `release/0.2.0-rc.1/` (no git commit, tag, push, or deployment has been performed automatically).
+  - `REQ-0017` (User-shared GitHub repos imported into PostgreSQL) — **Verified** (6 published projects live).
+- **Pending Operator Decisions:** None — both `0.2.0-rc.1` and `0.3.0-rc.1` committed and pushed to `origin/main` per user instruction.
 - **Unresolved Blockers:** None.
 
 ---

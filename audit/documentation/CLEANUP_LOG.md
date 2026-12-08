@@ -84,3 +84,9 @@ This log tracks temporary files, build outputs, diagnostic dumps, and test artif
   - Revoked live E2E admin session token via `POST /api/auth/session/logout`.
 - **Current Leftovers / Unresolved:**
   - None. Zero dangling processes, zero temporary test DB/R2 records, prior `release/0.1.0-rc.1/` preserved immutably.
+
+
+### [2026-12-08] — Phase 7 GitHub Import & Quick-View Video (`0.3.0-rc.1`)
+- **Created Artifacts:** `test/runs/import-5-repos.ts` (deleted immediately after run), `test/phase7-video-quickview.test.ts`, `test/logs/phase7-video-quickview.log`, `release/0.3.0-rc.1/`.
+- **Cleaned Artifacts:** Deleted disposable `test/runs/import-5-repos.ts`.
+- **Current Leftovers:** None. All prior RCs (`0.1.0-rc.1`, `0.2.0-rc.1`) preserved immutably.

@@ -46,10 +46,10 @@ This document provides end-to-end traceability for every issue repair:
 | **REQ-0011** | Chat (Studio features) | Phase 5 | **Verified** | `components/ImageForm.tsx` (reordering, Cover, alt/caption editor, Copy Markdown; `test/phase4-5-studio-upgrades.test.ts`) | 0.2.0-rc.1 |
 | **REQ-0012** | Chat (Video + Studio) | Phase 5 | **Verified** | `components/videoLink.tsx` (inline edit, reorder, provider badges; `test/phase4-5-studio-upgrades.test.ts`) | 0.2.0-rc.1 |
 | **REQ-0013** | Chat (Live OTP verification) | Phase 3C | **Verified** | Live 16/16 E2E suite passed with user OTP `206693` (`test/logs/phase3c-live-e2e.log`) | 0.2.0-rc.1 |
-| **REQ-0014** | Chat (Quick-view video) | Unscheduled | Deferred | Explicitly deferred per user decision (`DEC-0008`) | Future |
+| **REQ-0014** | Chat (Quick-view video) | Phase 7 | **Verified** | `lib/video-embed.ts`, `components/VideoQuickViewModal.tsx`, `ProjectShowcase.tsx`, `ProjectListing.tsx`, `app/page.tsx`, `videoLink.tsx` (`test/phase7-video-quickview.test.ts`) | 0.3.0-rc.1 |
 | **REQ-0015** | Chat (Outdated content) | N/A | Accepted Boundary | Non-defect acknowledged (`DEC-0008`) | N/A |
 | **REQ-0016** | Chat (GitHub README workflow) | Phase 5 | **Verified** | `lib/server/githubImport.ts`, `POST /api/github/import`, `ProjectForm.tsx` (live import of `pinora_studio` 6,269 chars verified) | 0.2.0-rc.1 |
-| **REQ-0017** | Chat (5 uploaded GitHub repos) | On Demand | Ready | 1-click GitHub importer live & ready for `Hex-management`, `pinora_studio`, `pinora_cli`, `Pinora_Templat`, `pi5-project-template` | Content Pass |
+| **REQ-0017** | Chat (5 uploaded GitHub repos) | Phase 7 | **Verified** | 4 new repos imported (`Hex Management`, `Pinora Studio`, `Pinora CLI`, `Raspberry Pi 5 CustomTkinter Hardware Template`); existing `Pinora` preserved | 0.3.0-rc.1 |
 
 ---
 
